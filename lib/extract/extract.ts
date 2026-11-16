@@ -1,6 +1,6 @@
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { EFFORT, EXTRACT_MODEL, client } from "../claude";
-import type { Member, Trip } from "../types";
+import type { Member, Split, Trip } from "../types";
 import { systemPrompt, userContent } from "./prompt";
 import { ModelOutputSchema, type ExtractRequest, type ExtractResponse, type ModelOutput } from "./schema";
 
@@ -42,6 +42,21 @@ export function decide(trip: Trip, out: ModelOutput): ExtractResponse {
   // 请客：付款人不分摊。模型若把付款人也列进来，这里去掉。
   if (out.treat && payer) uniq = uniq.filter((id) => id !== payer.id);
 
+  // 按份数分摊（2026-11-15 加）：每个名字都得是这笔的参与人，份数为正且不全相等，才记成按份；否则不敢当真，转成追问。
+  // 之前模型输出里没有这一项，「小明算两份」会被悄悄记成均摊（通用 AI 对照实验里 5 句全错，见 docs/评测-通用AI对照-2026-11-15.md）。
+  let split: Split | undefined;
+  let splitUnclear = false;
+  if (!out.treat && out.split_shares?.length) {
+    const values: Record<string, number> = {};
+    for (const s of out.split_shares) {
+      const m = resolveMember(trip.members, s.name);
+      if (!m || !uniq.includes(m.id) || !(s.shares > 0)) { splitUnclear = true; break; }
+      values[m.id] = s.shares;
+    }
+    const all = uniq.map((id) => values[id] ?? 1);
+    if (!splitUnclear && all.some((v) => v !== all[0])) split = { mode: "shares", values: Object.fromEntries(uniq.map((id, i) => [id, all[i]])) };
+  }
+
   const fields = {
     amount: out.amount != null && out.amount > 0 ? out.amount_confidence : 0,
     payer: payer ? out.payer_confidence : 0,
@@ -52,6 +67,7 @@ export function decide(trip: Trip, out: ModelOutput): ExtractResponse {
   if (fields.amount < THRESHOLD.amount) missing.push("amount");
   if (fields.payer < THRESHOLD.payer) missing.push("payer");
   if (fields.participants < THRESHOLD.participants) missing.push("participants");
+  if (splitUnclear) missing.push("split");
 
   const questions = [...out.questions];
   // 模型没问但我们判定缺失的字段，补一条兜底追问。
@@ -59,6 +75,7 @@ export function decide(trip: Trip, out: ModelOutput): ExtractResponse {
     amount: "这笔的实付金额是多少？",
     payer: `这笔是谁付的？（${trip.members.map((m) => m.name).join("/")}）`,
     participants: "有谁参与分摊？说“大家”即全员。",
+    split: "这笔不是均摊：每个人各算几份？",
   };
   for (const f of missing) if (!questions.some((q) => q.includes(fallback[f].slice(0, 2)))) questions.push(fallback[f]);
 
@@ -66,7 +83,7 @@ export function decide(trip: Trip, out: ModelOutput): ExtractResponse {
   return {
     ok: true,
     decision: missing.length ? "ask" : "auto",
-    reason: missing.length ? `待补全：${missing.map((m) => ({ amount: "金额", payer: "付款人", participants: "参与人" })[m]).join("、")}` : "字段完整且置信度达标",
+    reason: missing.length ? `待补全：${missing.map((m) => ({ amount: "金额", payer: "付款人", participants: "参与人", split: "分摊方式" })[m]).join("、")}` : "字段完整且置信度达标",
     draft: {
       amount: out.amount ?? undefined,
       payerId: payer?.id,
@@ -76,6 +93,7 @@ export function decide(trip: Trip, out: ModelOutput): ExtractResponse {
       occurredAt: out.occurred_at ?? undefined,
       currency: out.currency ?? trip.currency,
       treat: out.treat || undefined,
+      split,
       confidence,
     },
     fields,

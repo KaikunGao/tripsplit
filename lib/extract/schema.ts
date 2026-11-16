@@ -29,6 +29,10 @@ export const ModelOutputSchema = z.object({
   participants: z.array(z.string()).describe("参与分摊的成员名；'大家/所有人/AA'时列出全部成员"),
   participants_confidence: z.number().min(0).max(1),
   treat: z.boolean().describe("是否'请客'：付款人明确表示自己不参与分摊（'我请客''小华请大家'）。请客时 participants 不包含付款人"),
+  split_shares: z
+    .array(z.object({ name: z.string(), shares: z.number() }))
+    .nullable()
+    .describe("按份数分摊时每个参与人各算几份（'小明算两份，其他人一人一份' → 小明 2、其余各 1），名字用成员名；均摊、请客或看不出来填 null"),
   category: CategorySchema,
   category_confidence: z.number().min(0).max(1),
   note: z.string().describe("简短备注：商户/事项，如'春熙路 小龙坎火锅'"),

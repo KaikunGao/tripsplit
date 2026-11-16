@@ -84,7 +84,7 @@ assert.equal(resolveMember(trip.members, "阿林")?.id, lin);
 assert.equal(resolveMember(trip.members, "老王"), null);
 
 // --- decide: 阈值与追问
-const base = { is_expense: true, not_expense_reason: null, amount: 412, amount_confidence: 0.95, currency: "CNY", payer: "阿强", payer_confidence: 0.9, participants: ["小明", "小华", "阿强", "小林"], participants_confidence: 0.9, treat: false, category: "餐饮" as const, category_confidence: 0.9, note: "火锅", occurred_at: "2025-10-01T19:30:00", questions: [] };
+const base = { is_expense: true, not_expense_reason: null, amount: 412, amount_confidence: 0.95, currency: "CNY", payer: "阿强", payer_confidence: 0.9, participants: ["小明", "小华", "阿强", "小林"], participants_confidence: 0.9, treat: false, split_shares: null as { name: string; shares: number }[] | null, category: "餐饮" as const, category_confidence: 0.9, note: "火锅", occurred_at: "2025-10-01T19:30:00", questions: [] };
 {
   const r = decide(trip, base);
   assert.equal(r.decision, "auto");
@@ -117,6 +117,33 @@ const base = { is_expense: true, not_expense_reason: null, amount: 412, amount_c
   assert.equal(r.decision, "auto");
   assert.deepEqual(r.draft.participantIds, [ming, qiang, lin]);
   assert.equal(r.draft.treat, true);
+}
+{
+  // 按份数分摊：「阿强算两份，其他人一人一份」→ 阿强 2、其余 1；结算时阿强多摊一份
+  const r = decide(trip, { ...base, amount: 500, split_shares: [{ name: "阿强", shares: 2 }] });
+  assert.equal(r.decision, "auto");
+  assert.deepEqual(r.draft.split, { mode: "shares", values: { [ming]: 1, [hua]: 1, [qiang]: 2, [lin]: 1 } });
+  const parts = splitOf({ ...expenses[0], amount: 500, currency: "CNY", rate: undefined, treat: undefined, shares: undefined, payerId: qiang, participantIds: r.draft.participantIds!, split: r.draft.split });
+  assert.deepEqual([parts[ming], parts[hua], parts[qiang], parts[lin]], [100, 100, 200, 100]);
+}
+{
+  // 份数全相等就是均摊，不记成按份
+  const r = decide(trip, { ...base, split_shares: [{ name: "小明", shares: 1 }, { name: "小华", shares: 1 }, { name: "阿强", shares: 1 }, { name: "小林", shares: 1 }] });
+  assert.equal(r.decision, "auto");
+  assert.equal(r.draft.split, undefined);
+}
+{
+  // 份数里的人不在参与人里（或认不出是谁）：不悄悄按均摊记，转成追问
+  const r = decide(trip, { ...base, participants: ["小明", "小华"], split_shares: [{ name: "阿强", shares: 2 }] });
+  assert.equal(r.decision, "ask");
+  assert.deepEqual(r.missing, ["split"]);
+  assert.ok(r.questions.some((q) => q.includes("几份")));
+}
+{
+  // 请客时不看份数
+  const r = decide(trip, { ...base, treat: true, payer: "小华", split_shares: [{ name: "小华", shares: 2 }] });
+  assert.equal(r.decision, "auto");
+  assert.equal(r.draft.split, undefined);
 }
 
 // --- tokenize + retrieve

@@ -153,7 +153,7 @@ export function EntryPanel({ trip, expenses }: { trip: Trip; expenses: Expense[]
         if (!data.ok) throw new Error(data.error);
         if (data.decision !== "reject") {
           const d = data.draft;
-          actions.addExpense({ tripId: trip.id, amount: d.amount ?? 0, currency: d.currency, payerId: d.payerId ?? trip.selfMemberId ?? trip.members[0].id, participantIds: d.participantIds ?? [], treat: d.treat || undefined, category: d.category ?? "其他", note: d.note ?? "", occurredAt: d.occurredAt ?? q.at.slice(0, 19), source: "voice", confidence: d.confidence, status: data.decision === "auto" ? "confirmed" : "pending", evidence: { kind: "voice", text: t } });
+          actions.addExpense({ tripId: trip.id, amount: d.amount ?? 0, currency: d.currency, payerId: d.payerId ?? trip.selfMemberId ?? trip.members[0].id, participantIds: d.participantIds ?? [], treat: d.treat || undefined, split: d.split, category: d.category ?? "其他", note: d.note ?? "", occurredAt: d.occurredAt ?? q.at.slice(0, 19), source: "voice", confidence: d.confidence, status: data.decision === "auto" ? "confirmed" : "pending", evidence: { kind: "voice", text: t } });
         }
         await dequeueVoice(q.id);
         ok++;
@@ -210,6 +210,7 @@ export function EntryPanel({ trip, expenses }: { trip: Trip; expenses: Expense[]
       payerId: d.payerId ?? trip.selfMemberId ?? trip.members[0].id,
       participantIds: d.participantIds ?? [],
       treat: d.treat || undefined,
+      split: d.split,
       category: d.category ?? "其他",
       note: d.note ?? "",
       occurredAt: d.occurredAt ?? localIso(),
@@ -379,7 +380,7 @@ export function EntryPanel({ trip, expenses }: { trip: Trip; expenses: Expense[]
           {manual && !recorded && (
             <ExpenseForm
               trip={trip}
-              initial={{ amount: result.draft.amount, currency: result.draft.currency, payerId: result.draft.payerId, participantIds: result.draft.participantIds, treat: result.draft.treat, category: result.draft.category, note: result.draft.note, occurredAt: result.draft.occurredAt }}
+              initial={{ amount: result.draft.amount, currency: result.draft.currency, payerId: result.draft.payerId, participantIds: result.draft.participantIds, treat: result.draft.treat, split: result.draft.split, category: result.draft.category, note: result.draft.note, occurredAt: result.draft.occurredAt }}
               missing={result.missing}
               submitLabel="入账"
               onCancel={() => setManual(false)}

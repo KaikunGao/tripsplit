@@ -23,6 +23,8 @@ export function systemPrompt(trip: Trip, habits: string[] = []): string {
     "- 不是消费（聊天、风景照、非支付截图）时 is_expense=false 并说明原因。",
     "- 请客：出现'请客/我请/X 请大家/这顿我来/算我的/X 买单不用 AA/不用分'时 treat=true，participants 列出被请的人、不含付款人；没点名被请的人就默认全体成员减去付款人；'X 没吃/X 没来'则再去掉 X。普通 AA 时 treat=false 且付款人通常也在参与人里。",
     "- 请客的置信度：说了'大家/我们/全部'或列出了名单，participants_confidence 给 0.9；只说'请客'没说请谁，按默认全体给 0.8。",
+    "- 垫付不是请客：'X 帮 A、B 垫付/代付/先付''X 没吃/X 没去'，说的是 X 替别人付了钱、之后要还，treat=false，participants 只列实际消费的人（不含 X）。只有明说请客、不用还、不用 A 的才是 treat=true。",
+    "- 按份数分摊：出现'X 算两份/X 吃了两份/按 2:1:1 分'时，participants 照常列出参与的人，split_shares 列出每个参与人各算几份（没单独提到的人算 1 份）；均摊和请客时 split_shares 填 null。'X 多出 50''X 出一半'这类按具体金额或比例分的说法现在记不了：split_shares 填 null，participants_confidence 给 0.5，并在 questions 里请用户到表单里手动选分摊方式。",
     "- 付款人不在成员名单里（老王、导游、店家代付等）：仍然是一笔消费，is_expense=true，payer 填 null、payer_confidence 0，并在 questions 里问要不要把这个人加进成员；不要因此判成非消费。",
     "- 文字/语音里没说谁付：payer 填 null 并追问，不要默认当前使用者（只有支付截图才默认当前使用者）。",
     "- '自己的/自己用/个人买的'：participants 只有付款人一个人，treat=false。'我们/大家'指全部成员，与付款人是谁无关（付款人不在名单里时也照列）。",
