@@ -294,7 +294,7 @@ export function EntryPanel({ trip, expenses }: { trip: Trip; expenses: Expense[]
               onPointerLeave={micUp}
               onPointerCancel={micUp}
               onContextMenu={(e) => e.preventDefault()}
-              className={`relative isolate grid h-20 w-20 touch-none select-none place-items-center rounded-full text-surface shadow-[var(--shadow-btn)] transition-[scale,background-color] duration-200 ease-out ${listening ? "pulse-ring scale-110 bg-danger-700" : "bg-ink-900 hover:scale-105 active:scale-95"} disabled:opacity-40`}
+              className={`relative isolate grid h-20 w-20 touch-none select-none place-items-center rounded-full transition-[scale,background-color] duration-200 ease-out ${listening ? "pulse-ring scale-110 bg-danger-500 text-white shadow-[var(--shadow-btn)]" : "primary-fill hover:scale-105 active:scale-95"} disabled:opacity-40`}
               aria-pressed={listening}
               aria-label={listening ? "停止录音" : "按住说话"}
             >

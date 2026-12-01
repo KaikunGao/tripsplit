@@ -98,7 +98,7 @@ export function BudgetPanel({ trip, expenses }: { trip: Trip; expenses: Expense[
 
 function Meter({ value, thin = false }: { value: number; thin?: boolean }) {
   const w = Math.min(100, Math.round(value * 100));
-  const tone = value > 1 ? "bg-danger-700" : value > 0.85 ? "bg-warn-700" : "bg-ink-900";
+  const tone = value > 1 ? "bg-danger-500" : value > 0.85 ? "bg-warn-500" : "bg-brand-500";
   return (
     <div className={`w-full overflow-hidden rounded-full bg-fill ${thin ? "mt-1.5 h-1" : "mt-2.5 h-1.5"}`} role="meter" aria-valuenow={w} aria-valuemin={0} aria-valuemax={100}>
       {/* 整条铺满再向左平移：过渡的是 transform，不触发重排；右端的圆头也保得住 */}
@@ -236,8 +236,8 @@ function TrendChart({ trip, expenses, budget }: { trip: Trip; expenses: Expense[
               return (
                 <g key={d.date} onMouseEnter={() => setHover(i)} onClick={() => setHover(on ? null : i)}>
                   <rect x={cx - slot / 2} y={padT} width={slot} height={H - padT - padB} fill="transparent" />
-                  {h > 0 && <rect x={cx - barW / 2} y={top} width={barW} height={h} rx={4} fill={dailyBudget && d.total > dailyBudget ? "var(--c-danger-700)" : "var(--c-ink-900)"} opacity={hover == null || on ? 1 : 0.45} />}
-                  {h > 0 && <rect x={cx - barW / 2} y={y(0) - Math.min(h, 4)} width={barW} height={Math.min(h, 4)} fill={dailyBudget && d.total > dailyBudget ? "var(--c-danger-700)" : "var(--c-ink-900)"} opacity={hover == null || on ? 1 : 0.45} />}
+                  {h > 0 && <rect x={cx - barW / 2} y={top} width={barW} height={h} rx={4} fill={dailyBudget && d.total > dailyBudget ? "var(--c-danger-500)" : "var(--c-brand-500)"} opacity={hover == null || on ? 1 : 0.45} />}
+                  {h > 0 && <rect x={cx - barW / 2} y={y(0) - Math.min(h, 4)} width={barW} height={Math.min(h, 4)} fill={dailyBudget && d.total > dailyBudget ? "var(--c-danger-500)" : "var(--c-brand-500)"} opacity={hover == null || on ? 1 : 0.45} />}
                   {(nDays <= 10 || i % Math.ceil(nDays / 8) === 0) && (
                     <text x={cx} y={H - 6} textAnchor="middle" fontSize={10} fill="var(--c-ink-400)">
                       {d.date.slice(5)}

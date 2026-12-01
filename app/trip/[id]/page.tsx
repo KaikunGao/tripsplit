@@ -149,7 +149,7 @@ function TripInner() {
           {TABS.map((t) => {
             const on = tab === t.key;
             return (
-              <button key={t.key} role="tab" aria-selected={on} onClick={() => go(t.key)} className={`relative flex flex-col items-center gap-0.5 rounded-[1.45rem] py-1.5 text-[11px] font-medium transition-colors duration-200 active:scale-95 ${on ? "text-ink-900" : "text-ink-400"}`}>
+              <button key={t.key} role="tab" aria-selected={on} onClick={() => go(t.key)} className={`relative flex flex-col items-center gap-0.5 rounded-[1.45rem] py-1.5 text-[11px] font-medium transition-colors duration-200 active:scale-95 ${on ? "text-brand-700" : "text-ink-400"}`}>
                 <Icon name={t.icon} className="h-[21px] w-[21px]" strokeWidth={on ? 2 : 1.75} />
                 {t.label}
                 {t.key === "ledger" && pending > 0 && <span className="absolute right-[22%] top-1 grid h-4 min-w-4 place-items-center rounded-full bg-warn-700 px-1 text-[10px] font-bold text-surface">{pending}</span>}

@@ -13,7 +13,7 @@ import { ask } from "@/lib/ui-bus";
 export function SyncChip({ trip, onClick }: { trip: Trip; onClick: () => void }) {
   const st = useSyncStatus(trip.id);
   if (!trip.shareCode) return null;
-  const dot = { off: "bg-ink-400", syncing: "bg-warn-700 animate-pulse", synced: "bg-ok-700", offline: "bg-ink-400", error: "bg-danger-700" }[st.s];
+  const dot = { off: "bg-ink-400", syncing: "bg-warn-500 animate-pulse", synced: "bg-ok-500", offline: "bg-ink-400", error: "bg-danger-500" }[st.s];
   const label = { off: "未同步", syncing: "同步中", synced: "已同步", offline: "离线", error: "同步失败" }[st.s];
   return (
     <button type="button" onClick={onClick} className="chip hidden !text-xs sm:inline-flex" title={st.error ?? (st.at ? `最近 ${localStamp(st.at)}` : "")}>

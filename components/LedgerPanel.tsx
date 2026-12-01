@@ -177,7 +177,7 @@ export function LedgerPanel({ trip, expenses, audit }: { trip: Trip; expenses: E
         <button
           type="button"
           onClick={() => (setEditing(null), setAdding(true))}
-          className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-4 z-10 flex h-12 items-center gap-1.5 rounded-full bg-ink-900 pl-4 pr-5 text-sm font-semibold text-surface shadow-[var(--shadow-btn)] transition-transform duration-150 ease-out active:scale-[0.97] md:hidden"
+          className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-4 z-10 flex h-12 items-center gap-1.5 primary-fill rounded-full pl-4 pr-5 text-sm font-semibold transition-transform duration-150 ease-out active:scale-[0.97] md:hidden"
           aria-label="手动记一笔"
         >
           <Icon name="plus" className="h-4 w-4" strokeWidth={2.25} /> 记一笔

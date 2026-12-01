@@ -1,52 +1,78 @@
 @import "tailwindcss";
 
 /*
- * 设计令牌：墨与纸。
- * 主色就是墨色（按钮、选中态、强调都用它），页面上的颜色只留三种状态色（待处理 / 风险 / 正常），而且压低了饱和度。
- * 层次靠光影分：数据放在实心的纸面卡片上，悬浮的导航、标签栏、弹层用毛玻璃。
- * 原始值挂在 :root 上，深色模式只覆盖这一组变量；@theme inline 让 Tailwind 工具类直接引用它们。
- * brand-* 这组名字保留（组件里在用），值已改成中性的墨色阶。
+ * 设计令牌：晨光。
+ * 页面底下是一片天：左上天蓝，右上一片暖色的晨光，右上角有一束束淡淡的光（丁达尔效应）；深色模式是同一片天的夜里。
+ * 卡片是磨砂玻璃，浮在这片光上面；悬浮的导航、标签栏、弹层也是玻璃。
+ * 蓝色是唯一的主色：主按钮、选中、进度、链接、焦点都用它。文字是带一点蓝的深色。
+ * 三种状态色各有三档：-100 是浅底，-500 是色块和进度条，-700 是文字（在卡片上和自己的浅底上对比度都 ≥ 4.5:1）。
+ * 原始值挂在 :root 上，深色模式只覆盖颜色和材质这一组变量；主题块（at-theme inline）让 Tailwind 工具类直接引用它们。
  */
 :root {
   color-scheme: light;
-  --c-ink-900: #18181b;
-  --c-ink-600: #4b4b52;
-  --c-ink-400: #62626a; /* 次要文字：白底、纸色底、灰色填充上的对比度都 ≥ 4.5:1 */
-  --c-ink-300: #a6a6ad;
-  --c-ink-200: #e3e2dd;
-  --c-ink-100: #edece8;
-  --c-paper: #f1f0ec;
+  /* 文字：带一点蓝的深色，和底色是一家 */
+  --c-ink-900: #121a3c;
+  --c-ink-600: #3d476a;
+  --c-ink-400: #4a5478; /* 次要文字：它有时直接压在蓝色的底上，所以比一般的灰更深 */
+  --c-ink-300: #a2a9c4;
+  --c-ink-200: #dde2f2;
+  --c-ink-100: #e9edf8;
+  --c-paper: #e9eefb;
   --c-surface: #ffffff;
-  --c-brand-50: #f5f4f0;
-  --c-brand-100: #e9e8e3;
-  --c-brand-200: #d4d3cd;
-  --c-brand-500: #2b2b30;
-  --c-brand-600: #18181b;
-  --c-brand-700: #18181b;
-  --c-warn-100: #f6eedb;
-  --c-warn-700: #8f5f0c;
-  --c-danger-100: #f8e9e5;
-  --c-danger-700: #b03a2c;
-  --c-ok-100: #e5f1ea;
-  --c-ok-700: #29744f;
+  /* 蓝：主按钮、选中、进度、链接、焦点 */
+  --c-brand-50: #eff3ff;
+  --c-brand-100: #e0e7ff;
+  --c-brand-200: #bfcbff;
+  --c-brand-500: #3f63f5;
+  --c-brand-600: #3358e8;
+  --c-brand-700: #2747c7;
+  --c-on-brand: #ffffff;
+  --c-warn-100: #fdf1d7;
+  --c-warn-500: #f5a524;
+  --c-warn-700: #8a5a00;
+  --c-danger-100: #fdecec;
+  --c-danger-500: #e5484d;
+  --c-danger-700: #c9282f;
+  --c-ok-100: #e2f5e9;
+  --c-ok-500: #22a55b;
+  --c-ok-700: #127a41;
 
-  --line: rgb(24 24 27 / 0.07);
-  --fill: rgb(24 24 27 / 0.055);
-  --fill-hover: rgb(24 24 27 / 0.09);
-  --shadow-card: 0 0 0 1px rgb(24 24 27 / 0.045), 0 1px 2px rgb(24 24 27 / 0.04), 0 14px 34px -20px rgb(24 24 27 / 0.16);
-  --shadow-lift: 0 0 0 1px rgb(24 24 27 / 0.06), 0 2px 4px rgb(24 24 27 / 0.04), 0 26px 48px -24px rgb(24 24 27 / 0.28);
-  --shadow-pop: 0 0 0 1px rgb(24 24 27 / 0.06), 0 12px 28px -8px rgb(24 24 27 / 0.16), 0 40px 80px -32px rgb(24 24 27 / 0.32);
-  --shadow-btn: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 2px rgb(24 24 27 / 0.24), 0 10px 22px -12px rgb(24 24 27 / 0.55);
-  --glass-bg: rgb(255 255 255 / 0.66);
-  --glass-edge: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 0 0 1px rgb(24 24 27 / 0.06);
-  --scrim: rgb(20 20 23 / 0.3);
+  --line: rgb(18 26 60 / 0.08);
+  --fill: rgb(18 26 60 / 0.05);
+  --fill-hover: rgb(18 26 60 / 0.09);
 
-  /* 环境光：顶部一盏主灯、右上一点补光、左侧一片压暗，外加一道缓慢移动的柔光 */
-  --amb-key: rgb(255 255 255 / 1);
-  --amb-fill: rgb(255 255 255 / 0.75);
-  --amb-shade: rgb(203 199 188 / 0.5);
-  --amb-beam: rgb(255 255 255 / 0.8);
-  --grain-opacity: 0.045;
+  /* 材质：卡片是白色磨砂玻璃，底下的光会透上来一点 */
+  --card-bg: linear-gradient(180deg, rgb(255 255 255 / 0.86), rgb(255 255 255 / 0.66));
+  --card-blur: blur(26px) saturate(160%);
+  --sheet-bg: rgb(255 255 255 / 0.9);
+  --sheet-blur: blur(30px) saturate(160%);
+  --input-bg: rgb(255 255 255 / 0.78);
+  --thumb-bg: #ffffff;
+  --glass-bg: rgb(255 255 255 / 0.55);
+  --glass-edge: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 0 0 1px rgb(255 255 255 / 0.55);
+  --scrim: rgb(18 26 60 / 0.28);
+  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.95), 0 0 0 1px rgb(255 255 255 / 0.65), 0 26px 54px -30px rgb(40 66 160 / 0.42);
+  --shadow-lift: inset 0 1px 0 #fff, 0 0 0 1px rgb(255 255 255 / 0.9), 0 36px 72px -30px rgb(40 66 160 / 0.55);
+  --shadow-pop: inset 0 1px 0 #fff, 0 0 0 1px rgb(255 255 255 / 0.7), 0 34px 80px -24px rgb(30 50 130 / 0.45);
+  --shadow-btn: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 12px 26px -12px rgb(42 75 216 / 0.65);
+  --shadow-soft: rgb(40 66 160 / 0.3);
+
+  /* 主按钮：蓝色渐变，上下两端和白字的对比度都 ≥ 4.5:1 */
+  --btn-bg: linear-gradient(180deg, #4568f6, #2a4bd8);
+  --btn-bg-hover: linear-gradient(180deg, #3f61ee, #2646cf);
+  --btn-fg: #ffffff;
+
+  /* 环境光：左上是天蓝，右上是一片暖色的晨光，底部一点青色；右上角还有一束束淡淡的光 */
+  --amb-bg:
+    radial-gradient(1000px 640px at 6% -8%, rgb(140 184 255 / 0.66), transparent 70%),
+    radial-gradient(820px 560px at 96% 0%, rgb(255 214 178 / 0.8), transparent 68%),
+    radial-gradient(900px 640px at 70% 112%, rgb(170 220 240 / 0.6), transparent 70%), linear-gradient(180deg, #eaf0ff, #f3f5fb);
+  --amb-beam: rgb(255 255 255 / 0.55);
+  --rays: 1;
+  --rays-x: 92%;
+  --rays-y: 4%;
+  --rays-color: rgb(255 255 255 / 0.5);
+  --grain-opacity: 0.05;
   --grain-blend: multiply;
 
   /* 动效曲线：进出场和按压反馈用强 ease-out；手机底部弹层用接近 iOS 抽屉的曲线 */
@@ -57,84 +83,116 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --c-ink-900: #f1f0ec;
-    --c-ink-600: #b9b8b3;
-    --c-ink-400: #96958f;
-    --c-ink-300: #5f5f63;
-    --c-ink-200: #2d2d31;
-    --c-ink-100: #222225;
-    --c-paper: #0c0c0e;
-    --c-surface: #161618;
-    --c-brand-50: #1d1d20;
-    --c-brand-100: #28282c;
-    --c-brand-200: #3a3a3f;
-    --c-brand-500: #d6d5d0;
-    --c-brand-600: #f1f0ec;
-    --c-brand-700: #f1f0ec;
-    --c-warn-100: #2b2313;
-    --c-warn-700: #e3b866;
-    --c-danger-100: #2f1a17;
-    --c-danger-700: #f1907f;
-    --c-ok-100: #14261c;
-    --c-ok-700: #6cc79b;
-
-    --line: rgb(255 255 255 / 0.08);
-    --fill: rgb(255 255 255 / 0.07);
+    --c-ink-900: #eef1fb;
+    --c-ink-600: #c3c9de;
+    --c-ink-400: #9da5c0;
+    --c-ink-300: #5f6785;
+    --c-ink-200: #262e4d;
+    --c-ink-100: #1a2140;
+    --c-paper: #070b1a;
+    --c-surface: #121935;
+    --c-brand-50: rgb(110 150 255 / 0.08);
+    --c-brand-100: rgb(110 150 255 / 0.16);
+    --c-brand-200: rgb(110 150 255 / 0.3);
+    --c-brand-500: #5b86ff;
+    --c-brand-600: #3f66f0;
+    --c-brand-700: #a6bfff;
+    --c-on-brand: #ffffff;
+    --c-warn-100: rgb(255 199 102 / 0.14);
+    --c-warn-500: #ffc766;
+    --c-warn-700: #ffd58a;
+    --c-danger-100: rgb(255 122 114 / 0.14);
+    --c-danger-500: #ff7a72;
+    --c-danger-700: #ff9d96;
+    --c-ok-100: rgb(102 224 170 / 0.14);
+    --c-ok-500: #5fdca6;
+    --c-ok-700: #86e8be;
+    --line: rgb(255 255 255 / 0.09);
+    --fill: rgb(255 255 255 / 0.06);
     --fill-hover: rgb(255 255 255 / 0.11);
-    --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 0 0 1px rgb(255 255 255 / 0.055), 0 18px 40px -22px rgb(0 0 0 / 0.9);
-    --shadow-lift: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 0 0 1px rgb(255 255 255 / 0.09), 0 28px 56px -24px rgb(0 0 0 / 1);
-    --shadow-pop: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 0 0 1px rgb(255 255 255 / 0.08), 0 24px 60px -16px rgb(0 0 0 / 0.9);
-    --shadow-btn: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 24px -12px rgb(255 255 255 / 0.25);
-    --glass-bg: rgb(24 24 27 / 0.62);
-    --glass-edge: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 0 0 1px rgb(255 255 255 / 0.07);
-    --scrim: rgb(0 0 0 / 0.55);
-    --amb-key: rgb(255 255 255 / 0.075);
-    --amb-fill: rgb(255 255 255 / 0.04);
-    --amb-shade: rgb(0 0 0 / 0.45);
-    --amb-beam: rgb(255 255 255 / 0.05);
-    --grain-opacity: 0.07;
-    --grain-blend: screen;
+    --card-bg: linear-gradient(180deg, rgb(255 255 255 / 0.095), rgb(255 255 255 / 0.045));
+    --card-blur: blur(26px) saturate(150%);
+    --sheet-bg: rgb(16 23 50 / 0.88);
+    --sheet-blur: blur(30px) saturate(150%);
+    --input-bg: rgb(255 255 255 / 0.05);
+    --thumb-bg: rgb(255 255 255 / 0.15);
+    --glass-bg: rgb(15 21 46 / 0.55);
+    --glass-edge: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 0 0 1px rgb(255 255 255 / 0.08);
+    --scrim: rgb(3 5 14 / 0.6);
+    --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.13), 0 0 0 1px rgb(255 255 255 / 0.07), 0 30px 60px -30px rgb(0 0 0 / 0.7);
+    --shadow-lift: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 0 0 1px rgb(110 150 255 / 0.35), 0 34px 70px -28px rgb(0 0 0 / 0.85);
+    --shadow-pop: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 0 0 1px rgb(255 255 255 / 0.09), 0 30px 70px -20px rgb(0 0 0 / 0.8);
+    --shadow-btn: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 10px 24px -12px rgb(0 0 0 / 0.7);
+    --shadow-soft: rgb(0 0 0 / 0.5);
+    --btn-bg: linear-gradient(180deg, #4b6df7, #2d4fdc);
+    --btn-bg-hover: linear-gradient(180deg, #5777f8, #3657e2);
+    --btn-fg: #ffffff;
+    /* 深色是同一片天的夜里：左上的蓝还在，右上的晨光只剩一点余温 */
+    --amb-bg:
+      radial-gradient(1000px 640px at 6% -8%, rgb(70 120 255 / 0.4), transparent 70%),
+      radial-gradient(820px 560px at 96% 0%, rgb(255 170 120 / 0.2), transparent 68%),
+      radial-gradient(900px 640px at 70% 112%, rgb(40 150 200 / 0.2), transparent 70%), linear-gradient(180deg, #0a1026, #060916);
+    --amb-beam: transparent;
+    --rays-color: rgb(255 214 178 / 0.1);
+    --grain-opacity: 0.09;
+    --grain-blend: overlay;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --c-ink-900: #f1f0ec;
-  --c-ink-600: #b9b8b3;
-  --c-ink-400: #96958f;
-  --c-ink-300: #5f5f63;
-  --c-ink-200: #2d2d31;
-  --c-ink-100: #222225;
-  --c-paper: #0c0c0e;
-  --c-surface: #161618;
-  --c-brand-50: #1d1d20;
-  --c-brand-100: #28282c;
-  --c-brand-200: #3a3a3f;
-  --c-brand-500: #d6d5d0;
-  --c-brand-600: #f1f0ec;
-  --c-brand-700: #f1f0ec;
-  --c-warn-100: #2b2313;
-  --c-warn-700: #e3b866;
-  --c-danger-100: #2f1a17;
-  --c-danger-700: #f1907f;
-  --c-ok-100: #14261c;
-  --c-ok-700: #6cc79b;
-
-  --line: rgb(255 255 255 / 0.08);
-  --fill: rgb(255 255 255 / 0.07);
+  --c-ink-900: #eef1fb;
+  --c-ink-600: #c3c9de;
+  --c-ink-400: #9da5c0;
+  --c-ink-300: #5f6785;
+  --c-ink-200: #262e4d;
+  --c-ink-100: #1a2140;
+  --c-paper: #070b1a;
+  --c-surface: #121935;
+  --c-brand-50: rgb(110 150 255 / 0.08);
+  --c-brand-100: rgb(110 150 255 / 0.16);
+  --c-brand-200: rgb(110 150 255 / 0.3);
+  --c-brand-500: #5b86ff;
+  --c-brand-600: #3f66f0;
+  --c-brand-700: #a6bfff;
+  --c-on-brand: #ffffff;
+  --c-warn-100: rgb(255 199 102 / 0.14);
+  --c-warn-500: #ffc766;
+  --c-warn-700: #ffd58a;
+  --c-danger-100: rgb(255 122 114 / 0.14);
+  --c-danger-500: #ff7a72;
+  --c-danger-700: #ff9d96;
+  --c-ok-100: rgb(102 224 170 / 0.14);
+  --c-ok-500: #5fdca6;
+  --c-ok-700: #86e8be;
+  --line: rgb(255 255 255 / 0.09);
+  --fill: rgb(255 255 255 / 0.06);
   --fill-hover: rgb(255 255 255 / 0.11);
-  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 0 0 1px rgb(255 255 255 / 0.055), 0 18px 40px -22px rgb(0 0 0 / 0.9);
-  --shadow-lift: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 0 0 1px rgb(255 255 255 / 0.09), 0 28px 56px -24px rgb(0 0 0 / 1);
-  --shadow-pop: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 0 0 1px rgb(255 255 255 / 0.08), 0 24px 60px -16px rgb(0 0 0 / 0.9);
-  --shadow-btn: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 24px -12px rgb(255 255 255 / 0.25);
-  --glass-bg: rgb(24 24 27 / 0.62);
-  --glass-edge: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 0 0 1px rgb(255 255 255 / 0.07);
-  --scrim: rgb(0 0 0 / 0.55);
-  --amb-key: rgb(255 255 255 / 0.075);
-  --amb-fill: rgb(255 255 255 / 0.04);
-  --amb-shade: rgb(0 0 0 / 0.45);
-  --amb-beam: rgb(255 255 255 / 0.05);
-  --grain-opacity: 0.07;
-  --grain-blend: screen;
+  --card-bg: linear-gradient(180deg, rgb(255 255 255 / 0.095), rgb(255 255 255 / 0.045));
+  --card-blur: blur(26px) saturate(150%);
+  --sheet-bg: rgb(16 23 50 / 0.88);
+  --sheet-blur: blur(30px) saturate(150%);
+  --input-bg: rgb(255 255 255 / 0.05);
+  --thumb-bg: rgb(255 255 255 / 0.15);
+  --glass-bg: rgb(15 21 46 / 0.55);
+  --glass-edge: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 0 0 1px rgb(255 255 255 / 0.08);
+  --scrim: rgb(3 5 14 / 0.6);
+  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.13), 0 0 0 1px rgb(255 255 255 / 0.07), 0 30px 60px -30px rgb(0 0 0 / 0.7);
+  --shadow-lift: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 0 0 1px rgb(110 150 255 / 0.35), 0 34px 70px -28px rgb(0 0 0 / 0.85);
+  --shadow-pop: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 0 0 1px rgb(255 255 255 / 0.09), 0 30px 70px -20px rgb(0 0 0 / 0.8);
+  --shadow-btn: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 10px 24px -12px rgb(0 0 0 / 0.7);
+  --shadow-soft: rgb(0 0 0 / 0.5);
+  --btn-bg: linear-gradient(180deg, #4b6df7, #2d4fdc);
+  --btn-bg-hover: linear-gradient(180deg, #5777f8, #3657e2);
+  --btn-fg: #ffffff;
+  /* 深色是同一片天的夜里：左上的蓝还在，右上的晨光只剩一点余温 */
+  --amb-bg:
+    radial-gradient(1000px 640px at 6% -8%, rgb(70 120 255 / 0.4), transparent 70%),
+    radial-gradient(820px 560px at 96% 0%, rgb(255 170 120 / 0.2), transparent 68%),
+    radial-gradient(900px 640px at 70% 112%, rgb(40 150 200 / 0.2), transparent 70%), linear-gradient(180deg, #0a1026, #060916);
+  --amb-beam: transparent;
+  --rays-color: rgb(255 214 178 / 0.1);
+  --grain-opacity: 0.09;
+  --grain-blend: overlay;
 }
 
 @theme inline {
@@ -160,6 +218,9 @@
   --color-danger-700: var(--c-danger-700);
   --color-ok-100: var(--c-ok-100);
   --color-ok-700: var(--c-ok-700);
+  --color-ok-500: var(--c-ok-500);
+  --color-warn-500: var(--c-warn-500);
+  --color-danger-500: var(--c-danger-500);
   --radius-card: 1.25rem;
   --shadow-card: var(--shadow-card);
   --shadow-lift: var(--shadow-lift);
@@ -175,11 +236,14 @@
     -webkit-text-size-adjust: 100%;
     /* 滚动条和输入光标也用墨色，不留浏览器默认的灰蓝 */
     scrollbar-color: color-mix(in srgb, var(--c-ink-900) 24%, transparent) transparent;
-    caret-color: var(--c-ink-900);
+    caret-color: var(--c-brand-600);
+  }
+  /* 底色只画在 html 上；body 必须透明，否则它的底色会把 z-index 为负的环境光整层盖住 */
+  html {
+    background: var(--c-paper);
   }
   html,
   body {
-    background: var(--c-paper);
     color: var(--c-ink-900);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -193,10 +257,10 @@
     letter-spacing: -0.02em;
   }
   ::selection {
-    background: color-mix(in srgb, var(--c-ink-900) 16%, transparent);
+    background: color-mix(in srgb, var(--c-brand-500) 22%, transparent);
   }
   :focus-visible {
-    outline: 2px solid color-mix(in srgb, var(--c-ink-900) 72%, transparent);
+    outline: 2px solid var(--c-brand-600);
     outline-offset: 2px;
   }
   button,
@@ -219,12 +283,28 @@
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  background:
-    radial-gradient(1400px 640px at 50% -220px, var(--amb-key), transparent 72%),
-    radial-gradient(760px 460px at 92% 4%, var(--amb-fill), transparent 70%),
-    radial-gradient(900px 620px at 0% 55%, var(--amb-shade), transparent 72%),
-    radial-gradient(900px 600px at 100% 100%, var(--amb-shade), transparent 72%),
-    var(--c-paper);
+  background: var(--amb-bg, var(--c-paper));
+}
+/* 从右上角射进来的一束束光（丁达尔效应） */
+.ambient-rays {
+  position: absolute;
+  inset: -25%;
+  opacity: var(--rays, 0);
+  background: repeating-conic-gradient(
+    from var(--rays-from, 200deg) at var(--rays-x, 84%) var(--rays-y, 14%),
+    var(--rays-color, transparent) 0deg 2.4deg,
+    transparent 2.4deg 7deg,
+    var(--rays-color, transparent) 7deg 8deg,
+    transparent 8deg 16deg
+  );
+  mask-image: radial-gradient(70% 80% at var(--rays-x, 84%) var(--rays-y, 14%), #000 0%, transparent 72%);
+  filter: blur(14px);
+  animation: rays 26s ease-in-out infinite alternate;
+}
+@keyframes rays {
+  to {
+    transform: rotate(2.5deg) scale(1.03);
+  }
 }
 .ambient-beam {
   position: absolute;
@@ -255,7 +335,9 @@
   /* ---------- 表面 ---------- */
   .card {
     position: relative;
-    background: var(--c-surface);
+    background: var(--card-bg, var(--c-surface));
+    -webkit-backdrop-filter: var(--card-blur, none);
+    backdrop-filter: var(--card-blur, none);
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-card);
   }
@@ -356,9 +438,9 @@
     font-size: 0.78rem;
   }
   .link {
-    color: var(--c-ink-600);
+    color: var(--c-brand-700);
     text-decoration: underline;
-    text-decoration-color: color-mix(in srgb, var(--c-ink-900) 25%, transparent);
+    text-decoration-color: color-mix(in srgb, var(--c-brand-700) 35%, transparent);
     text-underline-offset: 3px;
     transition:
       color 0.15s,
@@ -366,8 +448,7 @@
   }
   @media (hover: hover) and (pointer: fine) {
     .link:hover {
-      color: var(--c-ink-900);
-      text-decoration-color: var(--c-ink-900);
+      text-decoration-color: var(--c-brand-700);
     }
   }
 
@@ -399,15 +480,16 @@
     opacity: 0.4;
     cursor: not-allowed;
   }
-  .btn-primary {
-    background: var(--c-ink-900);
-    color: var(--c-surface);
+  .btn-primary,
+  .primary-fill {
+    background: var(--btn-bg, var(--c-ink-900));
+    color: var(--btn-fg, var(--c-surface));
     box-shadow: var(--shadow-btn);
   }
   /* 悬停样式只给有鼠标的设备：触屏点一下会把 :hover 留在元素上 */
   @media (hover: hover) and (pointer: fine) {
     .btn-primary:not(:disabled):hover {
-      background: color-mix(in srgb, var(--c-ink-900) 86%, var(--c-surface));
+      background: var(--btn-bg-hover, color-mix(in srgb, var(--c-ink-900) 86%, var(--c-surface)));
     }
     .btn-ghost:not(:disabled):hover {
       background: var(--fill-hover);
@@ -424,8 +506,8 @@
       color: var(--c-ink-900);
     }
     .chip-on:hover {
-      background: var(--c-ink-900);
-      color: var(--c-surface);
+      background: var(--c-brand-600);
+      color: var(--c-on-brand, #fff);
     }
     .input:hover {
       border-color: color-mix(in srgb, var(--c-ink-900) 22%, var(--c-ink-200));
@@ -497,9 +579,10 @@
   .chip:active {
     transform: scale(0.97);
   }
+  /* 选中用蓝色：筛选条件、分类、付款人、参与人 */
   .chip-on {
-    background: var(--c-ink-900);
-    color: var(--c-surface);
+    background: var(--c-brand-600);
+    color: var(--c-on-brand, #fff);
   }
 
   /* ---------- 表单 ---------- */
@@ -508,7 +591,7 @@
     min-height: 2.75rem;
     border-radius: 0.875rem;
     border: 1px solid var(--c-ink-200);
-    background: var(--c-surface);
+    background: var(--input-bg, var(--c-surface));
     color: var(--c-ink-900);
     padding: 0.6rem 0.85rem;
     font-size: 1rem; /* 手机上不低于 16px，否则 iOS 聚焦时会放大页面 */
@@ -527,8 +610,8 @@
     color: var(--c-ink-400);
   }
   .input:focus {
-    border-color: color-mix(in srgb, var(--c-ink-900) 55%, transparent);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--c-ink-900) 9%, transparent);
+    border-color: var(--c-brand-600);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--c-brand-500) 18%, transparent);
   }
   textarea.input {
     resize: vertical;
@@ -571,9 +654,9 @@
     left: 3px;
     width: calc((100% - 6px) / var(--n));
     border-radius: 999px;
-    background: var(--c-surface);
+    background: var(--thumb-bg, var(--c-surface));
     box-shadow:
-      0 1px 2px rgb(24 24 27 / 0.14),
+      0 1px 2px rgb(17 17 19 / 0.14),
       0 0 0 1px var(--line);
     transform: translateX(calc(var(--i) * 100%));
     transition: transform 0.25s var(--ease-out);
@@ -615,7 +698,7 @@
     padding: 0.3rem;
     box-shadow:
       var(--glass-edge),
-      0 18px 40px -16px rgb(24 24 27 / 0.35);
+      0 18px 40px -16px rgb(17 17 19 / 0.35);
   }
   .tabbar-thumb {
     position: absolute;
@@ -654,7 +737,9 @@
     flex-direction: column;
     overflow: hidden;
     border-radius: 1.75rem 1.75rem 0 0;
-    background: var(--c-surface);
+    background: var(--sheet-bg, var(--c-surface));
+    -webkit-backdrop-filter: var(--sheet-blur, none);
+    backdrop-filter: var(--sheet-blur, none);
     box-shadow: var(--shadow-pop);
     outline: none;
     transition: transform 0.42s var(--ease-drawer);
@@ -709,7 +794,9 @@
     margin: 1.25rem;
     align-self: center;
     border-radius: 1.5rem;
-    background: var(--c-surface);
+    background: var(--sheet-bg, var(--c-surface));
+    -webkit-backdrop-filter: var(--sheet-blur, none);
+    backdrop-filter: var(--sheet-blur, none);
     padding: 1.4rem;
     box-shadow: var(--shadow-pop);
     outline: none;
@@ -726,7 +813,7 @@
     padding: 0.3rem;
     box-shadow:
       var(--glass-edge),
-      0 18px 40px -14px rgb(24 24 27 / 0.3);
+      0 18px 40px -14px rgb(17 17 19 / 0.3);
     /* 从右上角的触发按钮长出来，不带位移 */
     transform-origin: top right;
     transition:
@@ -756,7 +843,7 @@
     padding: 0.6rem 1rem;
     font-size: 0.8125rem;
     font-weight: 500;
-    box-shadow: 0 16px 36px -12px rgb(24 24 27 / 0.5);
+    box-shadow: 0 16px 36px -12px rgb(17 17 19 / 0.5);
     transition:
       transform 0.4s ease,
       opacity 0.4s ease;
@@ -810,8 +897,8 @@
       transform 0.2s var(--ease-out);
   }
   .dropzone[data-over="true"] {
-    border-color: color-mix(in srgb, var(--c-ink-900) 60%, transparent);
-    background: var(--fill);
+    border-color: var(--c-brand-600);
+    background: var(--c-brand-50);
     transform: scale(1.01);
   }
   .dropzone:disabled {
@@ -883,7 +970,7 @@
   position: absolute;
   inset: 0;
   border-radius: 999px;
-  background: var(--c-danger-700);
+  background: var(--c-danger-500);
   animation: pulse-ring 1.6s ease-out infinite;
   z-index: -1;
 }
@@ -898,6 +985,7 @@
     animation-delay: 0s;
   }
   .ambient-beam,
+  .ambient-rays,
   .skeleton,
   .pulse-ring::before,
   .pulse-ring::after {

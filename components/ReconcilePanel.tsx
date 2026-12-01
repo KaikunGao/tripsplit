@@ -142,7 +142,7 @@ export function ReconcilePanel({ trip, expenses, autoRun = false }: { trip: Trip
             <p className="text-[15px] leading-relaxed">{res.summary}</p>
             {res.findings.length > 0 && (
               <div className="mt-4 h-1 overflow-hidden rounded-full bg-fill" role="progressbar" aria-label="已处理的建议" aria-valuemin={0} aria-valuemax={res.findings.length} aria-valuenow={done}>
-                <div className="h-full w-full rounded-full bg-ink-900 transition-transform duration-500 ease-out" style={{ transform: `translateX(${(done / res.findings.length) * 100 - 100}%)` }} />
+                <div className="h-full w-full rounded-full bg-brand-500 transition-transform duration-500 ease-out" style={{ transform: `translateX(${(done / res.findings.length) * 100 - 100}%)` }} />
               </div>
             )}
             <div className="mt-3 flex flex-wrap items-center gap-2">

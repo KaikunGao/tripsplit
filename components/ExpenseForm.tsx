@@ -171,7 +171,7 @@ export function ExpenseForm({
           </div>
         </Field>
         <label className="mt-3 flex cursor-pointer items-center gap-2 text-sm text-ink-600">
-          <input type="checkbox" checked={treat} onChange={(e) => toggleTreat(e.target.checked)} className="h-4 w-4 accent-ink-900" />
+          <input type="checkbox" checked={treat} onChange={(e) => toggleTreat(e.target.checked)} className="h-4 w-4 accent-brand-600" />
           请客：这笔付款人自己出，其他人不用分
         </label>
       </div>

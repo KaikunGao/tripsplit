@@ -225,7 +225,7 @@ function Table({ title, rows }: { title: string; rows: [string, number][] }) {
               <span className="tabular-nums">{money(v)}</span>
             </div>
             <div className="mt-1 h-0.5 rounded-full bg-fill">
-              <div className="h-full rounded-full bg-ink-900/70" style={{ width: `${Math.max(2, (v / max) * 100)}%` }} />
+              <div className="h-full rounded-full bg-brand-500" style={{ width: `${Math.max(2, (v / max) * 100)}%` }} />
             </div>
           </div>
         ))}

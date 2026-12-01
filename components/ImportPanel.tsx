@@ -350,9 +350,9 @@ export function ImportPanel({ trip, expenses }: { trip: Trip; expenses: Expense[
 
           <ul className="-mx-4 border-y border-line sm:-mx-5">
             {drafts.map((d) => (
-              <li key={d.key} className={`row px-4 py-3.5 transition-colors duration-200 sm:px-5 ${d.selected ? "bg-fill" : ""} ${d.irrelevant || d.dupOf ? "opacity-70" : ""}`}>
+              <li key={d.key} className={`row px-4 py-3.5 transition-colors duration-200 sm:px-5 ${d.selected ? "bg-brand-50" : ""} ${d.irrelevant || d.dupOf ? "opacity-70" : ""}`}>
                 <div className="flex items-start gap-3">
-                  <input type="checkbox" className="mt-1 h-4 w-4 accent-ink-900" checked={d.selected} disabled={d.amount <= 0} onChange={(e) => setDrafts(drafts.map((x) => (x.key === d.key ? { ...x, selected: e.target.checked } : x)))} />
+                  <input type="checkbox" className="mt-1 h-4 w-4 accent-brand-600" checked={d.selected} disabled={d.amount <= 0} onChange={(e) => setDrafts(drafts.map((x) => (x.key === d.key ? { ...x, selected: e.target.checked } : x)))} />
                   {d.evidence?.thumbnail && <img src={d.evidence.thumbnail} alt="" className="h-12 w-12 rounded-lg object-cover" />}
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">

@@ -13,7 +13,7 @@ export function UiHost() {
       <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-[70] flex flex-col items-center gap-2 px-4 md:bottom-8" role="status" aria-live="polite">
         {state.toasts.map((t) => (
           <div key={t.id} className="toast">
-            <span className={`grid h-4 w-4 place-items-center rounded-full ${t.tone === "danger" ? "bg-danger-700" : "bg-ok-700"} text-surface`}>
+            <span className={`grid h-4 w-4 place-items-center rounded-full ${t.tone === "danger" ? "bg-danger-500" : "bg-ok-500"} text-surface`}>
               <Icon name={t.tone === "danger" ? "x" : "check"} className="h-2.5 w-2.5" strokeWidth={3} />
             </span>
             {t.text}

@@ -4,7 +4,7 @@ import { useEffect, useRef, type CSSProperties, type KeyboardEvent, type Pointer
 export function Badge({ tone = "gray", children }: { tone?: "gray" | "brand" | "warn" | "danger" | "ok"; children: ReactNode }) {
   const cls = {
     gray: "bg-fill text-ink-600",
-    brand: "text-ink-900 inset-ring inset-ring-ink-900/15",
+    brand: "bg-brand-100 text-brand-700",
     warn: "badge-dot bg-warn-100 text-warn-700",
     danger: "badge-dot bg-danger-100 text-danger-700",
     ok: "badge-dot bg-ok-100 text-ok-700",
@@ -47,7 +47,7 @@ export function Notice({ tone = "info", icon, children, action }: { tone?: "info
 }
 
 export function ConfidenceBar({ value, label }: { value: number; label: string }) {
-  const tone = value >= 0.8 ? "bg-ok-700" : value >= 0.7 ? "bg-warn-700" : "bg-danger-700";
+  const tone = value >= 0.8 ? "bg-ok-500" : value >= 0.7 ? "bg-warn-500" : "bg-danger-500";
   return (
     <div className="flex items-center gap-2.5 text-xs text-ink-600">
       <span className="w-12 text-ink-400">{label}</span>

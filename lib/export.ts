@@ -56,31 +56,31 @@ export async function shareSettlementCard(trip: Trip, transfers: Transfer[], pai
   const g = c.getContext("2d")!;
   g.scale(2, 2);
   // 背景
-  g.fillStyle = "#f1f0ec";
+  g.fillStyle = "#e6ecfb";
   g.fillRect(0, 0, W, H);
   g.fillStyle = "#ffffff";
   roundRect(g, 24, 24, W - 48, H - 48, 24);
   g.fill();
   // 标题
-  g.fillStyle = "#18181b";
+  g.fillStyle = "#2f52e2";
   roundRect(g, 48, 52, 36, 36, 10);
   g.fill();
   g.fillStyle = "#fff";
   g.font = "bold 20px system-ui, -apple-system, 'PingFang SC', sans-serif";
   g.fillText("T", 59, 78);
-  g.fillStyle = "#18181b";
+  g.fillStyle = "#121a3c";
   g.font = "bold 26px system-ui, -apple-system, 'PingFang SC', sans-serif";
   g.fillText(`${trip.name} · 结算方案`, 100, 80);
-  g.fillStyle = "#6e6e76";
+  g.fillStyle = "#4a5478";
   g.font = "15px system-ui, -apple-system, 'PingFang SC', sans-serif";
   g.fillText(`${trip.startDate ?? ""} ~ ${trip.endDate ?? ""} · 合计 ${money(total, trip.currency)} · ${trip.members.length} 人`, 100, 106);
   // 转账行
   let y = 160;
   const draw = (from: string, to: string, amt: number, done: boolean) => {
-    g.fillStyle = done ? "#f6f5f2" : "#edece8";
+    g.fillStyle = done ? "#f1f3fa" : "#e0e7ff";
     roundRect(g, 48, y - 36, W - 96, 52, 14);
     g.fill();
-    g.fillStyle = done ? "#a6a6ad" : "#18181b";
+    g.fillStyle = done ? "#a2a9c4" : "#121a3c";
     g.font = "600 18px system-ui, -apple-system, 'PingFang SC', sans-serif";
     g.fillText(`${from}  →  ${to}`, 68, y - 4);
     g.textAlign = "right";
@@ -91,12 +91,12 @@ export async function shareSettlementCard(trip: Trip, transfers: Transfer[], pai
   for (const t of transfers) draw(memberName(trip.members, t.from), memberName(trip.members, t.to), t.amount, false);
   for (const p of paid) draw(memberName(trip.members, p.from), memberName(trip.members, p.to), p.amount, true);
   if (rows === 0) {
-    g.fillStyle = "#29744f";
+    g.fillStyle = "#127a41";
     g.font = "600 18px system-ui, -apple-system, 'PingFang SC', sans-serif";
     g.fillText("已经平了，不需要转账 ✓", 68, y - 4);
     y += lineH;
   }
-  g.fillStyle = "#a6a6ad";
+  g.fillStyle = "#a2a9c4";
   g.font = "13px system-ui, -apple-system, 'PingFang SC', sans-serif";
   g.fillText("由 TripSplit 旅游分账助手生成 · 最少转账方案", 48, H - 44);
 
@@ -140,11 +140,11 @@ export function printReport(
       .join("")}</table>`;
   const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>${esc(trip.name)} 消费报告</title>
 <style>
-body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:#18181b;margin:40px;max-width:800px}
-h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 8px;border-bottom:2px solid #18181b;padding-bottom:4px}h3{font-size:13px;color:#6e6e76;margin:14px 0 6px}
-p,li{font-size:13px;line-height:1.6}.muted{color:#6e6e76;font-size:12px}
-table{border-collapse:collapse;width:100%;font-size:12px}td,th{padding:5px 6px;border-bottom:1px solid #e3e2dd;text-align:left}td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
-.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}.kpi{display:flex;gap:24px;margin:12px 0}.kpi div{background:#f1f0ec;border-radius:10px;padding:10px 14px}.kpi b{display:block;font-size:20px}
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:#121a3c;margin:40px;max-width:800px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 8px;border-bottom:2px solid #2f52e2;padding-bottom:4px}h3{font-size:13px;color:#4a5478;margin:14px 0 6px}
+p,li{font-size:13px;line-height:1.6}.muted{color:#4a5478;font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:12px}td,th{padding:5px 6px;border-bottom:1px solid #dde2f2;text-align:left}td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}.kpi{display:flex;gap:24px;margin:12px 0}.kpi div{background:#eef2fd;border-radius:10px;padding:10px 14px}.kpi b{display:block;font-size:20px}
 @media print{body{margin:16mm}}
 </style></head><body>
 <h1>${esc(narrative?.title ?? trip.name + " 消费报告")}</h1>

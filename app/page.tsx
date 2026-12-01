@@ -145,7 +145,7 @@ function DemoGuide({ trips }: { trips: Trip[] }) {
       <div className="mt-4 grid gap-3 md:grid-cols-3 md:gap-4">
         {steps.map((s, i) => (
           <Link key={s.href} href={s.href} onPointerMove={spot} className="group card card-link spot rise flex flex-col p-4 sm:p-5" style={order(2 + i)}>
-            <span className="grid h-10 w-10 place-items-center rounded-full bg-fill text-ink-900 transition-colors duration-200 group-hover:bg-ink-900 group-hover:text-surface">
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-fill text-ink-900 transition-colors duration-200 group-hover:bg-brand-600 group-hover:text-white">
               <Icon name={s.icon} className="h-[18px] w-[18px]" />
             </span>
             <span className="mt-5 flex items-center gap-1.5 text-[15px] font-semibold">

@@ -22,8 +22,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f1f0ec" },
-    { media: "(prefers-color-scheme: dark)", color: "#0c0c0e" },
+    { media: "(prefers-color-scheme: light)", color: "#e6ecfb" },
+    { media: "(prefers-color-scheme: dark)", color: "#070b1a" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -42,6 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen">
         {/* 环境光：一盏顶光、一道缓慢移动的柔光、一层很细的颗粒 */}
         <div className="ambient" aria-hidden="true">
+          <div className="ambient-rays" />
           <div className="ambient-beam" />
           <div className="ambient-grain" />
         </div>
