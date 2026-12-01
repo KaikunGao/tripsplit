@@ -6,7 +6,7 @@
  * 卡片是磨砂玻璃，浮在这片光上面；悬浮的导航、标签栏、弹层也是玻璃。
  * 蓝色是唯一的主色：主按钮、选中、进度、链接、焦点都用它。文字是带一点蓝的深色。
  * 三种状态色各有三档：-100 是浅底，-500 是色块和进度条，-700 是文字（在卡片上和自己的浅底上对比度都 ≥ 4.5:1）。
- * 原始值挂在 :root 上，深色模式只覆盖颜色和材质这一组变量；主题块（at-theme inline）让 Tailwind 工具类直接引用它们。
+ * 原始值挂在 :root 上，深色模式（只在手动切换后启用，不跟随系统）只覆盖颜色和材质这一组变量；主题块（at-theme inline）让 Tailwind 工具类直接引用它们。
  */
 :root {
   color-scheme: light;
@@ -80,64 +80,7 @@
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --c-ink-900: #eef1fb;
-    --c-ink-600: #c3c9de;
-    --c-ink-400: #9da5c0;
-    --c-ink-300: #5f6785;
-    --c-ink-200: #262e4d;
-    --c-ink-100: #1a2140;
-    --c-paper: #070b1a;
-    --c-surface: #121935;
-    --c-brand-50: rgb(110 150 255 / 0.08);
-    --c-brand-100: rgb(110 150 255 / 0.16);
-    --c-brand-200: rgb(110 150 255 / 0.3);
-    --c-brand-500: #5b86ff;
-    --c-brand-600: #3f66f0;
-    --c-brand-700: #a6bfff;
-    --c-on-brand: #ffffff;
-    --c-warn-100: rgb(255 199 102 / 0.14);
-    --c-warn-500: #ffc766;
-    --c-warn-700: #ffd58a;
-    --c-danger-100: rgb(255 122 114 / 0.14);
-    --c-danger-500: #ff7a72;
-    --c-danger-700: #ff9d96;
-    --c-ok-100: rgb(102 224 170 / 0.14);
-    --c-ok-500: #5fdca6;
-    --c-ok-700: #86e8be;
-    --line: rgb(255 255 255 / 0.09);
-    --fill: rgb(255 255 255 / 0.06);
-    --fill-hover: rgb(255 255 255 / 0.11);
-    --card-bg: linear-gradient(180deg, rgb(255 255 255 / 0.095), rgb(255 255 255 / 0.045));
-    --card-blur: blur(26px) saturate(150%);
-    --sheet-bg: rgb(16 23 50 / 0.88);
-    --sheet-blur: blur(30px) saturate(150%);
-    --input-bg: rgb(255 255 255 / 0.05);
-    --thumb-bg: rgb(255 255 255 / 0.15);
-    --glass-bg: rgb(15 21 46 / 0.55);
-    --glass-edge: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 0 0 1px rgb(255 255 255 / 0.08);
-    --scrim: rgb(3 5 14 / 0.6);
-    --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.13), 0 0 0 1px rgb(255 255 255 / 0.07), 0 30px 60px -30px rgb(0 0 0 / 0.7);
-    --shadow-lift: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 0 0 1px rgb(110 150 255 / 0.35), 0 34px 70px -28px rgb(0 0 0 / 0.85);
-    --shadow-pop: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 0 0 1px rgb(255 255 255 / 0.09), 0 30px 70px -20px rgb(0 0 0 / 0.8);
-    --shadow-btn: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 10px 24px -12px rgb(0 0 0 / 0.7);
-    --shadow-soft: rgb(0 0 0 / 0.5);
-    --btn-bg: linear-gradient(180deg, #4b6df7, #2d4fdc);
-    --btn-bg-hover: linear-gradient(180deg, #5777f8, #3657e2);
-    --btn-fg: #ffffff;
-    /* 深色是同一片天的夜里：左上的蓝还在，右上的晨光只剩一点余温 */
-    --amb-bg:
-      radial-gradient(1000px 640px at 6% -8%, rgb(70 120 255 / 0.4), transparent 70%),
-      radial-gradient(820px 560px at 96% 0%, rgb(255 170 120 / 0.2), transparent 68%),
-      radial-gradient(900px 640px at 70% 112%, rgb(40 150 200 / 0.2), transparent 70%), linear-gradient(180deg, #0a1026, #060916);
-    --amb-beam: transparent;
-    --rays-color: rgb(255 214 178 / 0.1);
-    --grain-opacity: 0.09;
-    --grain-blend: overlay;
-  }
-}
+/* 深色只在用户自己点了右上角的切换之后才用：系统是深色时也默认显示浅色的晨光，这是选定的样子 */
 :root[data-theme="dark"] {
   color-scheme: dark;
   --c-ink-900: #eef1fb;

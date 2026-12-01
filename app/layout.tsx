@@ -21,17 +21,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#e6ecfb" },
-    { media: "(prefers-color-scheme: dark)", color: "#070b1a" },
-  ],
+  themeColor: "#e6ecfb",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
 };
 
-/* 首屏前应用已保存的主题，避免深色用户看到白屏闪一下。 */
-const THEME_SCRIPT = `try{var t=localStorage.getItem("tripsplit.theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}`;
+/* 首屏前应用已保存的主题：只有手动切到过深色的人才是深色，其余一律浅色（不跟随系统）。 */
+const THEME_SCRIPT = `try{var t=localStorage.getItem("tripsplit.theme");if(t==="dark")document.documentElement.dataset.theme=t;}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
