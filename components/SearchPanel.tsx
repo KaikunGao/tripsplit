@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { ChangePreview } from "@/components/ChangePreview";
-import { ExpenseCard } from "@/components/ExpenseCard";
+import { ExpenseCard, ExpenseRows } from "@/components/ExpenseCard";
 import { Badge, Empty, Icon, Section, Skeleton, Spinner } from "@/components/ui";
 import { DEMO_QUESTIONS, demoResults, type DemoReport } from "@/lib/demo";
 import { printReport } from "@/lib/export";
@@ -67,26 +67,27 @@ export function SearchPanel({ trip, expenses }: { trip: Trip; expenses: Expense[
   const byId = (id: string) => expenses.find((e) => e.id === id);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <Section title="问账本">
-        <div className="flex gap-2">
-          <input className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="用自然语言描述：那天在景区吃的…" onKeyDown={(e) => e.key === "Enter" && search()} />
-          <button className="btn btn-primary" disabled={busy || !q.trim()} onClick={() => search()}>
+        <div className="relative">
+          <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-ink-400" />
+          <input className="input !min-h-12 !rounded-full !pl-11 !pr-24" value={q} onChange={(e) => setQ(e.target.value)} placeholder="用自然语言描述：那天在景区吃的…" enterKeyHint="search" onKeyDown={(e) => e.key === "Enter" && search()} />
+          <button className="btn btn-primary btn-sm absolute right-2 top-1/2 -translate-y-1/2" disabled={busy || !q.trim()} onClick={() => search()}>
             {busy ? <Spinner /> : "检索"}
           </button>
         </div>
-        <div className="mt-2 flex flex-wrap gap-1.5">
+        <div className="mt-3 flex flex-wrap gap-1.5">
           {(DEMO_QUESTIONS[trip.id] ?? EXAMPLES).map((x) => (
-            <button key={x} className="rounded-full bg-ink-100 px-2.5 py-1 text-xs text-ink-600 hover:bg-ink-200" onClick={() => (setQ(x), search(x))}>
+            <button key={x} className="chip !text-xs" onClick={() => (setQ(x), search(x))}>
               {x}
             </button>
           ))}
         </div>
-        {err && <p className="mt-2 text-sm text-danger-700">{err}</p>}
+        {err && <p className="mt-3 text-sm text-danger-700">{err}</p>}
       </Section>
 
       {busy && (
-        <div className="card p-4">
+        <div className="card fade p-4 sm:p-5">
           <div className="mb-3 flex items-center gap-2 text-sm text-ink-600">
             <Spinner /> 先把问题转成筛选条件，再在账本里做语义检索…
           </div>
@@ -103,6 +104,7 @@ export function SearchPanel({ trip, expenses }: { trip: Trip; expenses: Expense[
       {res && (
         <Section
           title="回答"
+          className="fade"
           right={
             <span className="flex gap-1">
               <Badge tone="brand">{{ find: "找账", modify: "改账", summarize: "统计" }[res.filters.intent] ?? res.filters.intent}</Badge>
@@ -110,45 +112,53 @@ export function SearchPanel({ trip, expenses }: { trip: Trip; expenses: Expense[
             </span>
           }
         >
-          <p className="whitespace-pre-wrap text-sm leading-relaxed">{res.answer.answer}</p>
-          <div className="mt-2 flex flex-wrap gap-1.5 text-xs text-ink-400">
-            {res.filters.date_from && <span>日期 ≥ {res.filters.date_from}</span>}
-            {res.filters.date_to && <span>日期 ≤ {res.filters.date_to}</span>}
-            {res.filters.amount_min != null && <span>金额 ≥ {res.filters.amount_min}</span>}
-            {res.filters.amount_max != null && <span>金额 ≤ {res.filters.amount_max}</span>}
-            {res.filters.payer && <span>付款人 {res.filters.payer}</span>}
-            {!!res.filters.participants?.length && <span>参与 {res.filters.participants.join("、")}</span>}
-            {res.filters.category && <span>分类 {res.filters.category}</span>}
-            {!!res.filters.keywords?.length && <span>关键词 {res.filters.keywords.join(" / ")}</span>}
-            <span>置信 {Math.round(res.answer.confidence * 100)}%</span>
+          <p className="whitespace-pre-wrap text-[15px] leading-relaxed">{res.answer.answer}</p>
+          <div className="mt-3 flex flex-wrap gap-1.5 text-xs text-ink-600">
+            {[
+              res.filters.date_from && `日期 ≥ ${res.filters.date_from}`,
+              res.filters.date_to && `日期 ≤ ${res.filters.date_to}`,
+              res.filters.amount_min != null && `金额 ≥ ${res.filters.amount_min}`,
+              res.filters.amount_max != null && `金额 ≤ ${res.filters.amount_max}`,
+              res.filters.payer && `付款人 ${res.filters.payer}`,
+              !!res.filters.participants?.length && `参与 ${res.filters.participants.join("、")}`,
+              res.filters.category && `分类 ${res.filters.category}`,
+              !!res.filters.keywords?.length && `关键词 ${res.filters.keywords.join(" / ")}`,
+              `置信 ${Math.round(res.answer.confidence * 100)}%`,
+            ]
+              .filter((x): x is string => typeof x === "string")
+              .map((x) => (
+                <span key={x} className="rounded-md bg-fill px-1.5 py-0.5 tabular-nums">
+                  {x}
+                </span>
+              ))}
           </div>
 
           {res.answer.citations.length > 0 && (
-            <div className="mt-4">
-              <h3 className="mb-2 text-xs font-semibold text-ink-400">证据引用（{res.answer.citations.length}）</h3>
-              <div className="space-y-2">
+            <div className="mt-5">
+              <h3 className="mb-2 text-xs font-medium text-ink-400">证据引用（{res.answer.citations.length}）</h3>
+              <ExpenseRows>
                 {res.answer.citations.map((id) => {
                   const e = byId(id);
-                  return e ? <ExpenseCard key={id} trip={trip} e={e} highlight /> : null;
+                  return e ? <ExpenseCard key={id} trip={trip} e={e} /> : null;
                 })}
-              </div>
+              </ExpenseRows>
             </div>
           )}
 
           {res.answer.proposed_changes.length > 0 && (
-            <div className="mt-4 space-y-2">
-              <h3 className="text-xs font-semibold text-ink-400">修改预览（需确认）</h3>
+            <div className="mt-5 space-y-2">
+              <h3 className="text-xs font-medium text-ink-400">修改预览（需确认）</h3>
               {res.answer.proposed_changes.map((c, i) => (
                 <ChangePreview key={i} trip={trip} expense={byId(c.expenseId)} change={c} applied={applied[i]} onApply={() => apply(i, c)} onIgnore={() => setApplied((s) => ({ ...s, [i]: "ignored" }))} />
               ))}
             </div>
           )}
 
-          <details className="mt-4 text-xs text-ink-400">
-            <summary className="cursor-pointer">检索候选（{res.hits.length}）</summary>
-            <ul className="mt-1 space-y-0.5">
+          <details className="mt-5 text-xs text-ink-400">
+            <summary className="w-fit select-none transition-colors hover:text-ink-900">检索候选（{res.hits.length}）</summary>
+            <ul className="well mt-2 space-y-1 overflow-x-auto p-3">
               {res.hits.map((h) => (
-                <li key={h.id} className="mono">
+                <li key={h.id} className="mono whitespace-nowrap">
                   {h.score.toFixed(3)} {h.matched.length ? `[${h.matched.join(",")}]` : ""} {h.text}
                 </li>
               ))}
@@ -175,12 +185,19 @@ export function SearchPanel({ trip, expenses }: { trip: Trip; expenses: Expense[
         {reportBusy ? (
           <Skeleton lines={4} />
         ) : !report ? (
-          <p className="text-sm text-ink-400">按分类 / 按天 / 按人聚合，并由模型写成一段小结。数字来自确定性聚合，模型只负责措辞。</p>
+          <p className="text-sm leading-relaxed text-ink-400">按分类 / 按天 / 按人聚合，并由模型写成一段小结。数字来自确定性聚合，模型只负责措辞。</p>
         ) : (
-          <div className="space-y-3 text-sm">
-            <h3 className="font-semibold">{report.narrative?.title}</h3>
-            <ul className="list-disc space-y-1 pl-5">{report.narrative?.highlights.map((h, i) => <li key={i}>{h}</li>)}</ul>
-            <p className="text-ink-600">{report.narrative?.narrative}</p>
+          <div className="fade space-y-4 text-sm">
+            <h3 className="text-base font-semibold">{report.narrative?.title}</h3>
+            <ul className="space-y-1.5 leading-relaxed">
+              {report.narrative?.highlights.map((h, i) => (
+                <li key={i} className="flex gap-2">
+                  <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-ink-400" />
+                  {h}
+                </li>
+              ))}
+            </ul>
+            <p className="leading-relaxed text-ink-600">{report.narrative?.narrative}</p>
             <div className="grid gap-3 sm:grid-cols-3">
               <Table title="按分类" rows={Object.entries(report.aggregate.byCategory)} />
               <Table title="按天" rows={Object.entries(report.aggregate.byDay)} />
@@ -193,18 +210,26 @@ export function SearchPanel({ trip, expenses }: { trip: Trip; expenses: Expense[
   );
 }
 
+/** 小表：每行下面一条细线，长度按占最大值的比例。 */
 function Table({ title, rows }: { title: string; rows: [string, number][] }) {
+  const sorted = [...rows].sort((a, b) => b[1] - a[1]);
+  const max = Math.max(...sorted.map((r) => r[1]), 1);
   return (
-    <div className="rounded-xl bg-paper p-3">
-      <div className="mb-1 text-xs font-semibold text-ink-400">{title}</div>
-      {rows
-        .sort((a, b) => b[1] - a[1])
-        .map(([k, v]) => (
-          <div key={k} className="flex justify-between text-xs">
-            <span>{k}</span>
-            <span>{money(v)}</span>
+    <div className="well p-3.5">
+      <div className="mb-2.5 text-xs font-medium text-ink-400">{title}</div>
+      <div className="space-y-2">
+        {sorted.map(([k, v]) => (
+          <div key={k}>
+            <div className="flex justify-between gap-2 text-xs">
+              <span className="truncate">{k}</span>
+              <span className="tabular-nums">{money(v)}</span>
+            </div>
+            <div className="mt-1 h-0.5 rounded-full bg-fill">
+              <div className="h-full rounded-full bg-ink-900/70" style={{ width: `${Math.max(2, (v / max) * 100)}%` }} />
+            </div>
           </div>
         ))}
+      </div>
     </div>
   );
 }

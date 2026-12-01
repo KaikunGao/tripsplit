@@ -57,12 +57,12 @@ async function AdminInner({ searchParams }: { searchParams: Promise<{ token?: st
     <div className="space-y-5">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">运营后台</h1>
+          <h1 className="text-[2rem] font-semibold leading-tight">运营后台</h1>
           <p className="text-sm text-ink-400">{persistent ? "数据来自数据库" : "未配置数据库：只显示本进程内存里最近 500 次调用，重启即清空"}</p>
         </div>
         <div className="text-right text-sm">
           <div className="text-xs text-ink-400">最近 {runs.length} 次调用估算成本</div>
-          <div className="text-xl font-bold">${totalCost.toFixed(4)}</div>
+          <div className="display text-2xl">${totalCost.toFixed(4)}</div>
         </div>
       </div>
 
@@ -83,7 +83,7 @@ async function AdminInner({ searchParams }: { searchParams: Promise<{ token?: st
           </thead>
           <tbody>
             {[...byRoute.entries()].map(([route, b]) => (
-              <tr key={route} className="border-t border-ink-100 tabular-nums">
+              <tr key={route} className="border-t border-line tabular-nums">
                 <td className="py-1.5 font-medium">{route}</td>
                 <td className="py-1.5 text-right">{b.n}</td>
                 <td className={`py-1.5 text-right ${b.ok < b.n ? "text-danger-700" : ""}`}>{Math.round((b.ok / b.n) * 100)}%</td>
@@ -126,7 +126,7 @@ async function AdminInner({ searchParams }: { searchParams: Promise<{ token?: st
             </thead>
             <tbody>
               {evals.map((e) => (
-                <tr key={String(e.id)} className="border-t border-ink-100 tabular-nums">
+                <tr key={String(e.id)} className="border-t border-line tabular-nums">
                   <td className="py-1.5">{String(e.at).slice(0, 16).replace("T", " ")}</td>
                   <td className="py-1.5">{String(e.model)}</td>
                   <td className="py-1.5 text-right">{Number(e.cases)}</td>
@@ -159,7 +159,7 @@ async function AdminInner({ searchParams }: { searchParams: Promise<{ token?: st
           </thead>
           <tbody>
             {runs.slice(0, 100).map((r: Run, i) => (
-              <tr key={r.id ?? i} className={`border-t border-ink-100 tabular-nums ${r.ok ? "" : "text-danger-700"}`}>
+              <tr key={r.id ?? i} className={`border-t border-line tabular-nums ${r.ok ? "" : "text-danger-700"}`}>
                 <td className="py-1">{r.at.slice(5, 19).replace("T", " ")}</td>
                 <td className="py-1">{r.route}</td>
                 <td className="py-1">{r.model}</td>

@@ -3,6 +3,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Avatar } from "@/components/Avatar";
 import { Field, Skeleton } from "@/components/ui";
+import { dateSpan } from "@/lib/format";
 import { newId } from "@/lib/ids";
 import { actions, useStore } from "@/lib/store";
 import { joinTrip } from "@/lib/sync/client";
@@ -56,35 +57,39 @@ function JoinInner() {
 
   if (err && !trip)
     return (
-      <div className="card mx-auto max-w-md p-6 text-center">
-        <p className="font-medium">加入失败</p>
-        <p className="mt-1 text-sm text-danger-700">{err}</p>
+      <div className="card fade mx-auto mt-6 max-w-md p-8 text-center">
+        <p className="text-lg font-semibold">加入失败</p>
+        <p className="mt-2 text-sm text-danger-700">{err}</p>
       </div>
     );
   if (!trip)
     return (
-      <div className="card mx-auto max-w-md p-6">
+      <div className="card mx-auto mt-6 max-w-md p-7">
         <Skeleton lines={4} />
       </div>
     );
 
   return (
-    <div className="card mx-auto max-w-md space-y-4 p-6">
+    <div className="card rise mx-auto mt-6 max-w-md space-y-5 p-6 sm:p-7">
       <div>
-        <p className="text-xs text-ink-400">你被邀请加入</p>
-        <h1 className="text-xl font-bold">{trip.name}</h1>
-        <p className="text-sm text-ink-400">
-          {trip.startDate ?? "—"} ~ {trip.endDate ?? "—"} · {trip.members.length} 人{already ? " · 本机已加入" : ""}
+        <h1 className="text-2xl font-semibold">{trip.name}</h1>
+        <p className="mt-1.5 text-sm tabular-nums text-ink-400">
+          你被邀请加入 · {dateSpan(trip.startDate, trip.endDate)} · {trip.members.length} 人{already ? " · 本机已加入" : ""}
         </p>
+        <div className="mt-4 flex -space-x-1.5">
+          {trip.members.map((m) => (
+            <Avatar key={m.id} name={m.name} size="lg" />
+          ))}
+        </div>
       </div>
       <Field label="你是谁？">
         <div className="flex flex-wrap gap-2">
           {trip.members.map((m) => (
-            <button key={m.id} type="button" onClick={() => setMe(m.id)} className={`btn btn-sm ${me === m.id ? "btn-primary" : "btn-ghost"}`}>
-              <Avatar name={m.name} size="xs" /> {m.name}
+            <button key={m.id} type="button" aria-pressed={me === m.id} onClick={() => setMe(m.id)} className={`chip !py-1 !pl-1 ${me === m.id ? "chip-on" : ""}`}>
+              <Avatar name={m.name} size="sm" /> {m.name}
             </button>
           ))}
-          <button type="button" onClick={() => setMe("__new")} className={`btn btn-sm ${me === "__new" ? "btn-primary" : "btn-ghost"}`}>
+          <button type="button" aria-pressed={me === "__new"} onClick={() => setMe("__new")} className={`chip ${me === "__new" ? "chip-on" : ""}`}>
             + 我不在名单里
           </button>
         </div>
@@ -98,7 +103,7 @@ function JoinInner() {
       <button className="btn btn-primary w-full" onClick={enter}>
         进入账本
       </button>
-      <p className="text-xs text-ink-400">加入后这次旅行会和其他人实时同步；你在本机的其他旅行不受影响。</p>
+      <p className="text-xs leading-relaxed text-ink-400">加入后这次旅行会和其他人实时同步；你在本机的其他旅行不受影响。</p>
     </div>
   );
 }

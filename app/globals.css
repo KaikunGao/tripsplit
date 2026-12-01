@@ -1,80 +1,140 @@
 @import "tailwindcss";
 
 /*
- * 设计令牌：一种主色（靛蓝）、一种强调色（琥珀，用于待处理/警告）、暖灰中性色。
- * 原始值挂在 :root 上，深色模式只需覆盖这一组变量；@theme inline 让 Tailwind 工具类直接引用它们。
+ * 设计令牌：墨与纸。
+ * 主色就是墨色（按钮、选中态、强调都用它），页面上的颜色只留三种状态色（待处理 / 风险 / 正常），而且压低了饱和度。
+ * 层次靠光影分：数据放在实心的纸面卡片上，悬浮的导航、标签栏、弹层用毛玻璃。
+ * 原始值挂在 :root 上，深色模式只覆盖这一组变量；@theme inline 让 Tailwind 工具类直接引用它们。
+ * brand-* 这组名字保留（组件里在用），值已改成中性的墨色阶。
  */
 :root {
   color-scheme: light;
-  --c-brand-50: #eef2ff;
-  --c-brand-100: #e0e7ff;
-  --c-brand-200: #c7d2fe;
-  --c-brand-500: #4f46e5;
-  --c-brand-600: #4338ca;
-  --c-brand-700: #3730a3;
-  --c-ink-900: #1a1a2e;
-  --c-ink-600: #45455e;
-  --c-ink-400: #6b6b85; /* 次要文字：比旧值更深，正文对比度 ≥ 4.5:1 */
-  --c-ink-200: #e2e2ea;
-  --c-ink-100: #f0f0f5;
-  --c-paper: #f5f5f9;
+  --c-ink-900: #18181b;
+  --c-ink-600: #4b4b52;
+  --c-ink-400: #62626a; /* 次要文字：白底、纸色底、灰色填充上的对比度都 ≥ 4.5:1 */
+  --c-ink-300: #a6a6ad;
+  --c-ink-200: #e3e2dd;
+  --c-ink-100: #edece8;
+  --c-paper: #f1f0ec;
   --c-surface: #ffffff;
-  --c-warn-100: #fef3c7;
-  --c-warn-700: #a16207;
-  --c-danger-100: #fee2e2;
-  --c-danger-700: #b91c1c;
-  --c-ok-100: #dcfce7;
-  --c-ok-700: #15803d;
-  --shadow-card: 0 1px 2px rgb(26 26 46 / 0.04), 0 10px 30px -14px rgb(26 26 46 / 0.16);
+  --c-brand-50: #f5f4f0;
+  --c-brand-100: #e9e8e3;
+  --c-brand-200: #d4d3cd;
+  --c-brand-500: #2b2b30;
+  --c-brand-600: #18181b;
+  --c-brand-700: #18181b;
+  --c-warn-100: #f6eedb;
+  --c-warn-700: #8f5f0c;
+  --c-danger-100: #f8e9e5;
+  --c-danger-700: #b03a2c;
+  --c-ok-100: #e5f1ea;
+  --c-ok-700: #29744f;
+
+  --line: rgb(24 24 27 / 0.07);
+  --fill: rgb(24 24 27 / 0.055);
+  --fill-hover: rgb(24 24 27 / 0.09);
+  --shadow-card: 0 0 0 1px rgb(24 24 27 / 0.045), 0 1px 2px rgb(24 24 27 / 0.04), 0 14px 34px -20px rgb(24 24 27 / 0.16);
+  --shadow-lift: 0 0 0 1px rgb(24 24 27 / 0.06), 0 2px 4px rgb(24 24 27 / 0.04), 0 26px 48px -24px rgb(24 24 27 / 0.28);
+  --shadow-pop: 0 0 0 1px rgb(24 24 27 / 0.06), 0 12px 28px -8px rgb(24 24 27 / 0.16), 0 40px 80px -32px rgb(24 24 27 / 0.32);
+  --shadow-btn: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 2px rgb(24 24 27 / 0.24), 0 10px 22px -12px rgb(24 24 27 / 0.55);
+  --glass-bg: rgb(255 255 255 / 0.66);
+  --glass-edge: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 0 0 1px rgb(24 24 27 / 0.06);
+  --scrim: rgb(20 20 23 / 0.3);
+
+  /* 环境光：顶部一盏主灯、右上一点补光、左侧一片压暗，外加一道缓慢移动的柔光 */
+  --amb-key: rgb(255 255 255 / 1);
+  --amb-fill: rgb(255 255 255 / 0.75);
+  --amb-shade: rgb(203 199 188 / 0.5);
+  --amb-beam: rgb(255 255 255 / 0.8);
+  --grain-opacity: 0.045;
+  --grain-blend: multiply;
+
+  /* 动效曲线：进出场和按压反馈用强 ease-out；手机底部弹层用接近 iOS 抽屉的曲线 */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --c-brand-50: #1e1b3a;
-    --c-brand-100: #262352;
-    --c-brand-200: #3b3780;
-    --c-brand-500: #818cf8;
-    --c-brand-600: #6d75f0;
-    --c-brand-700: #a5b4fc;
-    --c-ink-900: #ececf4;
-    --c-ink-600: #b8b8cc;
-    --c-ink-400: #8f8fa8;
-    --c-ink-200: #2e2e42;
-    --c-ink-100: #26263a;
-    --c-paper: #121220;
-    --c-surface: #1b1b2c;
-    --c-warn-100: #3a2f10;
-    --c-warn-700: #fbbf24;
-    --c-danger-100: #3f1a1a;
-    --c-danger-700: #f87171;
-    --c-ok-100: #14301f;
-    --c-ok-700: #4ade80;
-    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 30px -14px rgb(0 0 0 / 0.5);
+    --c-ink-900: #f1f0ec;
+    --c-ink-600: #b9b8b3;
+    --c-ink-400: #96958f;
+    --c-ink-300: #5f5f63;
+    --c-ink-200: #2d2d31;
+    --c-ink-100: #222225;
+    --c-paper: #0c0c0e;
+    --c-surface: #161618;
+    --c-brand-50: #1d1d20;
+    --c-brand-100: #28282c;
+    --c-brand-200: #3a3a3f;
+    --c-brand-500: #d6d5d0;
+    --c-brand-600: #f1f0ec;
+    --c-brand-700: #f1f0ec;
+    --c-warn-100: #2b2313;
+    --c-warn-700: #e3b866;
+    --c-danger-100: #2f1a17;
+    --c-danger-700: #f1907f;
+    --c-ok-100: #14261c;
+    --c-ok-700: #6cc79b;
+
+    --line: rgb(255 255 255 / 0.08);
+    --fill: rgb(255 255 255 / 0.07);
+    --fill-hover: rgb(255 255 255 / 0.11);
+    --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 0 0 1px rgb(255 255 255 / 0.055), 0 18px 40px -22px rgb(0 0 0 / 0.9);
+    --shadow-lift: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 0 0 1px rgb(255 255 255 / 0.09), 0 28px 56px -24px rgb(0 0 0 / 1);
+    --shadow-pop: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 0 0 1px rgb(255 255 255 / 0.08), 0 24px 60px -16px rgb(0 0 0 / 0.9);
+    --shadow-btn: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 24px -12px rgb(255 255 255 / 0.25);
+    --glass-bg: rgb(24 24 27 / 0.62);
+    --glass-edge: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 0 0 1px rgb(255 255 255 / 0.07);
+    --scrim: rgb(0 0 0 / 0.55);
+    --amb-key: rgb(255 255 255 / 0.075);
+    --amb-fill: rgb(255 255 255 / 0.04);
+    --amb-shade: rgb(0 0 0 / 0.45);
+    --amb-beam: rgb(255 255 255 / 0.05);
+    --grain-opacity: 0.07;
+    --grain-blend: screen;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --c-brand-50: #1e1b3a;
-  --c-brand-100: #262352;
-  --c-brand-200: #3b3780;
-  --c-brand-500: #818cf8;
-  --c-brand-600: #6d75f0;
-  --c-brand-700: #a5b4fc;
-  --c-ink-900: #ececf4;
-  --c-ink-600: #b8b8cc;
-  --c-ink-400: #8f8fa8;
-  --c-ink-200: #2e2e42;
-  --c-ink-100: #26263a;
-  --c-paper: #121220;
-  --c-surface: #1b1b2c;
-  --c-warn-100: #3a2f10;
-  --c-warn-700: #fbbf24;
-  --c-danger-100: #3f1a1a;
-  --c-danger-700: #f87171;
-  --c-ok-100: #14301f;
-  --c-ok-700: #4ade80;
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 30px -14px rgb(0 0 0 / 0.5);
+  --c-ink-900: #f1f0ec;
+  --c-ink-600: #b9b8b3;
+  --c-ink-400: #96958f;
+  --c-ink-300: #5f5f63;
+  --c-ink-200: #2d2d31;
+  --c-ink-100: #222225;
+  --c-paper: #0c0c0e;
+  --c-surface: #161618;
+  --c-brand-50: #1d1d20;
+  --c-brand-100: #28282c;
+  --c-brand-200: #3a3a3f;
+  --c-brand-500: #d6d5d0;
+  --c-brand-600: #f1f0ec;
+  --c-brand-700: #f1f0ec;
+  --c-warn-100: #2b2313;
+  --c-warn-700: #e3b866;
+  --c-danger-100: #2f1a17;
+  --c-danger-700: #f1907f;
+  --c-ok-100: #14261c;
+  --c-ok-700: #6cc79b;
+
+  --line: rgb(255 255 255 / 0.08);
+  --fill: rgb(255 255 255 / 0.07);
+  --fill-hover: rgb(255 255 255 / 0.11);
+  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 0 0 1px rgb(255 255 255 / 0.055), 0 18px 40px -22px rgb(0 0 0 / 0.9);
+  --shadow-lift: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 0 0 1px rgb(255 255 255 / 0.09), 0 28px 56px -24px rgb(0 0 0 / 1);
+  --shadow-pop: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 0 0 1px rgb(255 255 255 / 0.08), 0 24px 60px -16px rgb(0 0 0 / 0.9);
+  --shadow-btn: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 24px -12px rgb(255 255 255 / 0.25);
+  --glass-bg: rgb(24 24 27 / 0.62);
+  --glass-edge: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 0 0 1px rgb(255 255 255 / 0.07);
+  --scrim: rgb(0 0 0 / 0.55);
+  --amb-key: rgb(255 255 255 / 0.075);
+  --amb-fill: rgb(255 255 255 / 0.04);
+  --amb-shade: rgb(0 0 0 / 0.45);
+  --amb-beam: rgb(255 255 255 / 0.05);
+  --grain-opacity: 0.07;
+  --grain-blend: screen;
 }
 
 @theme inline {
@@ -87,130 +147,699 @@
   --color-ink-900: var(--c-ink-900);
   --color-ink-600: var(--c-ink-600);
   --color-ink-400: var(--c-ink-400);
+  --color-ink-300: var(--c-ink-300);
   --color-ink-200: var(--c-ink-200);
   --color-ink-100: var(--c-ink-100);
   --color-paper: var(--c-paper);
   --color-surface: var(--c-surface);
+  --color-line: var(--line);
+  --color-fill: var(--fill);
   --color-warn-100: var(--c-warn-100);
   --color-warn-700: var(--c-warn-700);
   --color-danger-100: var(--c-danger-100);
   --color-danger-700: var(--c-danger-700);
   --color-ok-100: var(--c-ok-100);
   --color-ok-700: var(--c-ok-700);
-  --radius-card: 1rem;
+  --radius-card: 1.25rem;
   --shadow-card: var(--shadow-card);
+  --shadow-lift: var(--shadow-lift);
+  --shadow-pop: var(--shadow-pop);
+  --ease-out: var(--ease-out);
+  --font-sans: var(--font-latin), ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: var(--font-code), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-html,
-body {
-  background: var(--c-paper);
-  color: var(--c-ink-900);
-  font-family: ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  -webkit-font-smoothing: antialiased;
+@layer base {
+  html {
+    scrollbar-gutter: stable;
+    -webkit-text-size-adjust: 100%;
+    /* 滚动条和输入光标也用墨色，不留浏览器默认的灰蓝 */
+    scrollbar-color: color-mix(in srgb, var(--c-ink-900) 24%, transparent) transparent;
+    caret-color: var(--c-ink-900);
+  }
+  html,
+  body {
+    background: var(--c-paper);
+    color: var(--c-ink-900);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.02em;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--c-ink-900) 16%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--c-ink-900) 72%, transparent);
+    outline-offset: 2px;
+  }
+  button,
+  a,
+  summary,
+  [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:not(:disabled),
+  summary,
+  [role="button"] {
+    cursor: pointer;
+  }
 }
 
-.card {
-  background: var(--c-surface);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
+/* ---------- 环境光（固定在页面最底层，不参与交互） ---------- */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(1400px 640px at 50% -220px, var(--amb-key), transparent 72%),
+    radial-gradient(760px 460px at 92% 4%, var(--amb-fill), transparent 70%),
+    radial-gradient(900px 620px at 0% 55%, var(--amb-shade), transparent 72%),
+    radial-gradient(900px 600px at 100% 100%, var(--amb-shade), transparent 72%),
+    var(--c-paper);
+}
+.ambient-beam {
+  position: absolute;
+  top: -35%;
+  left: -15%;
+  width: 75%;
+  height: 130%;
+  background: linear-gradient(100deg, transparent 28%, var(--amb-beam) 48%, transparent 68%);
+  filter: blur(48px);
+  transform: translate3d(-4%, 0, 0) rotate(-18deg);
+  animation: beam 32s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes beam {
+  to {
+    transform: translate3d(22%, 3%, 0) rotate(-13deg);
+  }
+}
+.ambient-grain {
+  position: absolute;
+  inset: 0;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: var(--grain-blend);
+  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.375rem;
-  border-radius: 0.75rem;
-  padding: 0.5rem 0.9rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  line-height: 1.25rem;
-  transition: background 0.15s, opacity 0.15s;
-  white-space: nowrap;
-}
-.btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-.btn-primary {
-  background: var(--c-brand-600);
-  color: #fff;
-}
-.btn-primary:not(:disabled):hover {
-  background: var(--c-brand-700);
-}
-.btn-ghost {
-  background: var(--c-ink-100);
-  color: var(--c-ink-900);
-}
-.btn-ghost:not(:disabled):hover {
-  background: var(--c-ink-200);
-}
-.btn-danger {
-  background: var(--c-danger-100);
-  color: var(--c-danger-700);
-}
-.btn-sm {
-  padding: 0.3rem 0.65rem;
-  font-size: 0.8rem;
-  border-radius: 0.6rem;
+@layer components {
+  /* ---------- 表面 ---------- */
+  .card {
+    position: relative;
+    background: var(--c-surface);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+  /* 可点的卡片：悬停抬起，按下回落 */
+  .card-link {
+    transition: transform 0.2s var(--ease-out);
+  }
+  /* 抬起时的深阴影画在伪元素上，只过渡透明度；直接过渡 box-shadow 每帧都要重绘 */
+  .card-link::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: var(--shadow-lift);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .card-link:hover {
+      transform: translateY(-2px);
+    }
+    .card-link:hover::before {
+      opacity: 1;
+    }
+  }
+  .card-link:active {
+    transform: scale(0.99);
+    transition-duration: 0.16s;
+  }
+  /* 跟着指针走的一小片高光（--mx / --my 由 onPointerMove 写入） */
+  .spot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--c-ink-900) 5%, transparent), transparent 62%);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .spot:hover::after {
+      opacity: 1;
+    }
+  }
+  /* 卡片里的凹槽：统计格、说明块 */
+  .well {
+    border-radius: 0.875rem;
+    background: var(--fill);
+  }
+
+  .glass {
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
+    box-shadow: var(--glass-edge);
+  }
+
+  /* ---------- 桌面端旅行页：两栏各自滚动 ---------- */
+  /* --split-top 由页面量出来（两栏顶边到页面顶部的距离）；底下留 1.5rem，并抵掉 main 多出来的下内边距 */
+  .split {
+    height: calc(100dvh - var(--split-top, 12.25rem) - 1.5rem);
+    min-height: 26rem;
+    /* !important：它后面还有固定定位的手机标签栏这个兄弟节点，space-y 会把它的下外边距清零 */
+    margin-bottom: -2.5rem !important;
+  }
+  .pane {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* 向外让出 0.75rem，卡片阴影不会被滚动容器裁掉；上下两端用遮罩淡出，内容是滑进滑出而不是被一刀切断 */
+    margin: -0.75rem -0.75rem 0;
+    padding: 0.75rem 0.75rem 2rem;
+    mask-image: linear-gradient(to bottom, transparent 0, #000 0.75rem, #000 calc(100% - 1.75rem), transparent 100%);
+    scrollbar-width: thin;
+    outline: none;
+  }
+
+  /* ---------- 文字 ---------- */
+  /* 大号数字：收紧字距、等宽数字 */
+  .display {
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .money-sym {
+    margin-right: 0.08em;
+    font-size: 0.56em;
+    font-weight: 500;
+    letter-spacing: 0;
+    vertical-align: 0.34em;
+    opacity: 0.5;
+  }
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+  .link {
+    color: var(--c-ink-600);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--c-ink-900) 25%, transparent);
+    text-underline-offset: 3px;
+    transition:
+      color 0.15s,
+      text-decoration-color 0.15s;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .link:hover {
+      color: var(--c-ink-900);
+      text-decoration-color: var(--c-ink-900);
+    }
+  }
+
+  /* ---------- 按钮 ---------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    border-radius: 999px;
+    padding: 0 1.1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+    user-select: none;
+    transition:
+      transform 0.16s var(--ease-out),
+      background-color 0.15s,
+      box-shadow 0.2s,
+      opacity 0.15s;
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--c-ink-900);
+    color: var(--c-surface);
+    box-shadow: var(--shadow-btn);
+  }
+  /* 悬停样式只给有鼠标的设备：触屏点一下会把 :hover 留在元素上 */
+  @media (hover: hover) and (pointer: fine) {
+    .btn-primary:not(:disabled):hover {
+      background: color-mix(in srgb, var(--c-ink-900) 86%, var(--c-surface));
+    }
+    .btn-ghost:not(:disabled):hover {
+      background: var(--fill-hover);
+    }
+    .btn-danger:not(:disabled):hover {
+      background: color-mix(in srgb, var(--c-danger-700) 16%, var(--c-surface));
+    }
+    .icon-btn:hover {
+      background: var(--fill);
+      color: var(--c-ink-900);
+    }
+    .chip:hover {
+      background: var(--fill-hover);
+      color: var(--c-ink-900);
+    }
+    .chip-on:hover {
+      background: var(--c-ink-900);
+      color: var(--c-surface);
+    }
+    .input:hover {
+      border-color: color-mix(in srgb, var(--c-ink-900) 22%, var(--c-ink-200));
+    }
+    .seg-item:hover {
+      color: var(--c-ink-900);
+    }
+    .menu-item:hover,
+    .row-link:hover {
+      background: var(--fill);
+    }
+    .dropzone:hover:not(:disabled) {
+      border-color: color-mix(in srgb, var(--c-ink-900) 60%, transparent);
+      background: var(--fill);
+    }
+  }
+  .btn-primary:disabled {
+    box-shadow: none;
+  }
+  .btn-ghost {
+    background: var(--fill);
+    color: var(--c-ink-900);
+  }
+  .btn-danger {
+    background: var(--c-danger-100);
+    color: var(--c-danger-700);
+  }
+  .btn-sm {
+    min-height: 2rem;
+    padding: 0 0.8rem;
+    font-size: 0.8125rem;
+  }
+  /* 只有图标的圆按钮：顶栏、关闭、更多 */
+  .icon-btn {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex: 0 0 auto;
+    border-radius: 999px;
+    color: var(--c-ink-600);
+    transition:
+      background-color 0.15s,
+      color 0.15s,
+      transform 0.16s var(--ease-out);
+  }
+  .icon-btn:active {
+    transform: scale(0.95);
+  }
+
+  /* 筛选用的小胶囊 */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    flex: 0 0 auto;
+    border-radius: 999px;
+    padding: 0.34rem 0.8rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    background: var(--fill);
+    color: var(--c-ink-600);
+    white-space: nowrap;
+    transition:
+      background-color 0.18s,
+      color 0.18s,
+      transform 0.16s var(--ease-out);
+  }
+  .chip:active {
+    transform: scale(0.97);
+  }
+  .chip-on {
+    background: var(--c-ink-900);
+    color: var(--c-surface);
+  }
+
+  /* ---------- 表单 ---------- */
+  .input {
+    width: 100%;
+    min-height: 2.75rem;
+    border-radius: 0.875rem;
+    border: 1px solid var(--c-ink-200);
+    background: var(--c-surface);
+    color: var(--c-ink-900);
+    padding: 0.6rem 0.85rem;
+    font-size: 1rem; /* 手机上不低于 16px，否则 iOS 聚焦时会放大页面 */
+    line-height: 1.4;
+    outline: none;
+    transition:
+      border-color 0.15s,
+      box-shadow 0.2s;
+  }
+  @media (min-width: 768px) {
+    .input {
+      font-size: 0.9rem;
+    }
+  }
+  .input::placeholder {
+    color: var(--c-ink-400);
+  }
+  .input:focus {
+    border-color: color-mix(in srgb, var(--c-ink-900) 55%, transparent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--c-ink-900) 9%, transparent);
+  }
+  textarea.input {
+    resize: vertical;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    border-radius: 999px;
+    padding: 0.1rem 0.55rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 1.15rem;
+    white-space: nowrap;
+  }
+  /* 状态徽标前的小圆点 */
+  .badge-dot::before {
+    content: "";
+    width: 0.3rem;
+    height: 0.3rem;
+    border-radius: 999px;
+    background: currentColor;
+  }
+
+  /* ---------- 分段控件：一块白色滑块在选项之间滑动 ---------- */
+  .seg {
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    border-radius: 999px;
+    padding: 3px;
+    background: var(--fill);
+  }
+  .seg-thumb {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc((100% - 6px) / var(--n));
+    border-radius: 999px;
+    background: var(--c-surface);
+    box-shadow:
+      0 1px 2px rgb(24 24 27 / 0.14),
+      0 0 0 1px var(--line);
+    transform: translateX(calc(var(--i) * 100%));
+    transition: transform 0.25s var(--ease-out);
+  }
+  .seg-item {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 2.125rem;
+    border-radius: 999px;
+    padding: 0 0.9rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--c-ink-400);
+    white-space: nowrap;
+    transition: color 0.2s;
+  }
+  .seg-item[aria-selected="true"] {
+    color: var(--c-ink-900);
+  }
+  /* 用方向键切换时滑块直接到位：键盘操作不加动画 */
+  .seg[data-kbd] .seg-thumb {
+    transition: none;
+  }
+
+  /* 手机底部悬浮的标签栏 */
+  .tabbar {
+    position: fixed;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    z-index: 20;
+    margin: 0 auto;
+    max-width: 26rem;
+    border-radius: 1.75rem;
+    padding: 0.3rem;
+    box-shadow:
+      var(--glass-edge),
+      0 18px 40px -16px rgb(24 24 27 / 0.35);
+  }
+  .tabbar-thumb {
+    position: absolute;
+    top: 0.3rem;
+    bottom: 0.3rem;
+    left: 0.3rem;
+    width: calc((100% - 0.6rem) / var(--n));
+    border-radius: 1.45rem;
+    background: var(--fill-hover);
+    transform: translateX(calc(var(--i) * 100%));
+    transition: transform 0.25s var(--ease-out);
+  }
+
+  /* ---------- 弹层 ---------- */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background: var(--scrim);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    /* 进场写在 @starting-style 里、退场改目标值：都是 transition，开到一半关掉会从当前位置接着走 */
+    transition: opacity 0.2s var(--ease-out);
+    @starting-style {
+      opacity: 0;
+    }
+  }
+  .sheet {
+    display: flex;
+    width: 100%;
+    max-width: 34rem;
+    max-height: 92dvh;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 1.75rem 1.75rem 0 0;
+    background: var(--c-surface);
+    box-shadow: var(--shadow-pop);
+    outline: none;
+    transition: transform 0.42s var(--ease-drawer);
+    @starting-style {
+      transform: translateY(100%);
+    }
+  }
+  .sheet-grip {
+    margin: 0.5rem auto 0;
+    width: 2.25rem;
+    height: 0.25rem;
+    flex: 0 0 auto;
+    border-radius: 999px;
+    background: var(--c-ink-200);
+  }
+  .overlay[data-closing] {
+    opacity: 0;
+    transition-duration: 0.16s;
+  }
+  .overlay[data-closing] .sheet {
+    transform: translateY(100%);
+    transition: transform 0.16s var(--ease-out);
+  }
+  @media (min-width: 640px) {
+    .overlay {
+      align-items: center;
+      padding: 1.5rem;
+    }
+    .sheet {
+      max-height: min(88dvh, 54rem);
+      border-radius: 1.75rem;
+      transition:
+        transform 0.25s var(--ease-out),
+        opacity 0.25s var(--ease-out);
+      @starting-style {
+        opacity: 0;
+        transform: translateY(10px) scale(0.97);
+      }
+    }
+    .sheet-grip {
+      display: none;
+    }
+    .overlay[data-closing] .sheet {
+      opacity: 0;
+      transform: translateY(6px) scale(0.98);
+      transition-duration: 0.16s;
+    }
+  }
+  .dialog {
+    width: 100%;
+    max-width: 23rem;
+    margin: 1.25rem;
+    align-self: center;
+    border-radius: 1.5rem;
+    background: var(--c-surface);
+    padding: 1.4rem;
+    box-shadow: var(--shadow-pop);
+    outline: none;
+    transition:
+      transform 0.2s var(--ease-out),
+      opacity 0.2s var(--ease-out);
+    @starting-style {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+  .menu {
+    border-radius: 1rem;
+    padding: 0.3rem;
+    box-shadow:
+      var(--glass-edge),
+      0 18px 40px -14px rgb(24 24 27 / 0.3);
+    /* 从右上角的触发按钮长出来，不带位移 */
+    transform-origin: top right;
+    transition:
+      transform 0.15s var(--ease-out),
+      opacity 0.15s var(--ease-out);
+    @starting-style {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+  }
+  .menu-item {
+    display: block;
+    width: 100%;
+    border-radius: 0.7rem;
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    font-size: 0.875rem;
+    transition: background-color 0.12s;
+  }
+  .toast {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    background: var(--c-ink-900);
+    color: var(--c-surface);
+    padding: 0.6rem 1rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    box-shadow: 0 16px 36px -12px rgb(24 24 27 / 0.5);
+    transition:
+      transform 0.4s ease,
+      opacity 0.4s ease;
+    @starting-style {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+  }
+
+  /* 可折叠内容：用 grid 行高做展开动画，内容高度不用量 */
+  .fold {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.25s var(--ease-out);
+  }
+  .fold[data-open="true"] {
+    grid-template-rows: 1fr;
+  }
+  .fold > * {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* 列表行：一张卡片里用细线分隔 */
+  .row {
+    transition: background-color 0.15s;
+  }
+  .row + .row {
+    border-top: 1px solid var(--line);
+  }
+  .row-link:active {
+    background: var(--fill-hover);
+  }
+
+  /* 拖放区 */
+  .dropzone {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    border-radius: 1rem;
+    border: 1px dashed color-mix(in srgb, var(--c-ink-900) 22%, transparent);
+    padding: 1.5rem 1rem;
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--c-ink-600);
+    transition:
+      border-color 0.2s,
+      background-color 0.2s,
+      transform 0.2s var(--ease-out);
+  }
+  .dropzone[data-over="true"] {
+    border-color: color-mix(in srgb, var(--c-ink-900) 60%, transparent);
+    background: var(--fill);
+    transform: scale(1.01);
+  }
+  .dropzone:disabled {
+    opacity: 0.5;
+  }
 }
 
-/* 筛选用的小胶囊 */
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  flex: 0 0 auto;
-  border-radius: 999px;
-  padding: 0.3rem 0.75rem;
-  font-size: 0.8rem;
-  font-weight: 500;
-  background: var(--c-ink-100);
-  color: var(--c-ink-600);
-  white-space: nowrap;
-  transition: background 0.15s, color 0.15s;
+/* ---------- 动效 ---------- */
+/* 只写 from：结束状态就是元素本来的样式，动画跑完不会留下 transform（否则里面的 fixed 元素会被困住） */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
-.chip:hover {
-  background: var(--c-ink-200);
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
 }
-.chip-on {
-  background: var(--c-ink-900);
-  color: var(--c-paper);
+/* 依次出现，只用在整页的入场上（首页、页头）。--i 是序号，间隔逐个缩短：43、39、35…毫秒，排在后面的不拖 */
+.rise {
+  animation: rise 0.3s var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 45ms - var(--i, 0) * var(--i, 0) * 2ms);
 }
-
-.input {
-  width: 100%;
-  border-radius: 0.75rem;
-  border: 1px solid var(--c-ink-200);
-  background: var(--c-surface);
-  color: var(--c-ink-900);
-  padding: 0.55rem 0.75rem;
-  font-size: 0.9rem;
-  outline: none;
-}
-.input::placeholder {
-  color: var(--c-ink-400);
-}
-.input:focus {
-  border-color: var(--c-brand-500);
-  box-shadow: 0 0 0 3px var(--c-brand-100);
-}
-
-.badge {
-  display: inline-flex;
-  align-items: center;
-  border-radius: 999px;
-  padding: 0.1rem 0.55rem;
-  font-size: 0.72rem;
-  font-weight: 600;
-  line-height: 1.1rem;
-  white-space: nowrap;
-}
-
-.mono {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.78rem;
+/* 切换标签、结果返回：只淡入 */
+.fade {
+  animation: fade 0.18s var(--ease-out) backwards;
 }
 
 /* 横向滚动条隐藏（筛选 chip 行） */
@@ -224,7 +853,7 @@ body {
 /* 骨架屏 */
 .skeleton {
   border-radius: 0.5rem;
-  background: linear-gradient(90deg, var(--c-ink-100) 25%, var(--c-ink-200) 50%, var(--c-ink-100) 75%);
+  background: linear-gradient(90deg, var(--fill) 25%, var(--fill-hover) 50%, var(--fill) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite;
 }
@@ -241,26 +870,60 @@ body {
 @keyframes pulse-ring {
   0% {
     transform: scale(1);
-    opacity: 0.6;
+    opacity: 0.5;
   }
   100% {
-    transform: scale(1.6);
+    transform: scale(1.7);
     opacity: 0;
   }
 }
-.pulse-ring::before {
+.pulse-ring::before,
+.pulse-ring::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: 999px;
   background: var(--c-danger-700);
-  animation: pulse-ring 1.2s ease-out infinite;
+  animation: pulse-ring 1.6s ease-out infinite;
   z-index: -1;
 }
+.pulse-ring::after {
+  animation-delay: 0.8s;
+}
 
+/* 减弱动效不是全关：位移、缩放、滑动去掉，淡入和颜色变化留着 */
 @media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation: fade 0.2s ease backwards;
+    animation-delay: 0s;
+  }
+  .ambient-beam,
   .skeleton,
-  .pulse-ring::before {
+  .pulse-ring::before,
+  .pulse-ring::after {
     animation: none;
+  }
+  .sheet,
+  .dialog,
+  .menu,
+  .toast {
+    transition: opacity 0.2s ease;
+  }
+  .overlay[data-closing] .sheet {
+    transform: none;
+    opacity: 0;
+    transition: opacity 0.16s ease;
+  }
+  .seg-thumb,
+  .tabbar-thumb,
+  .fold {
+    transition: none;
+  }
+  .card-link,
+  .btn,
+  .icon-btn,
+  .chip,
+  .dropzone {
+    transition-property: background-color, color, opacity, box-shadow;
   }
 }

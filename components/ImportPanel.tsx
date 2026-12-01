@@ -2,7 +2,7 @@
 import { useMemo, useRef, useState } from "react";
 import { Avatar, AvatarStack } from "@/components/Avatar";
 import { ExpenseForm } from "@/components/ExpenseForm";
-import { Badge, Icon, Section, Skeleton, Spinner } from "@/components/ui";
+import { Badge, Icon, Section, Seg, Skeleton, Spinner } from "@/components/ui";
 import { toolImpl } from "@/lib/agent/tools";
 import type { ExtractResponse } from "@/lib/extract/schema";
 import { resolveMember } from "@/lib/extract/extract";
@@ -53,6 +53,7 @@ export function ImportPanel({ trip, expenses }: { trip: Trip; expenses: Expense[
   const [editing, setEditing] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [done, setDone] = useState<number | null>(null);
+  const [dragOver, setDragOver] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const self = trip.selfMemberId ?? trip.members[0].id;
   const habits = getState().prefs.habits;
@@ -238,63 +239,100 @@ export function ImportPanel({ trip, expenses }: { trip: Trip; expenses: Expense[
 
   return (
     <Section title="批量导入">
-      <div className="mb-3 grid grid-cols-3 rounded-xl bg-ink-100 p-1 text-sm" role="tablist">
-        {(
-          [
-            ["images", "多张截图", "image"],
-            ["bill", "账单文件", "list"],
-            ["text", "订单文本", "text"],
-          ] as [Mode, string, "image" | "list" | "text"][]
-        ).map(([k, label, icon]) => (
-          <button key={k} role="tab" aria-selected={mode === k} className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 font-medium transition ${mode === k ? "bg-surface text-ink-900 shadow-sm" : "text-ink-600"}`} onClick={() => (setMode(k), setDrafts(null), setErr(""), setDone(null))}>
-            <Icon name={icon} className="h-4 w-4" />
-            {label}
-          </button>
-        ))}
-      </div>
+      <Seg
+        label="导入方式"
+        className="mb-4"
+        value={mode}
+        onChange={(k) => (setMode(k), setDrafts(null), setErr(""), setDone(null))}
+        items={[
+          { key: "images", label: "多张截图", icon: "image" },
+          { key: "bill", label: "账单文件", icon: "list" },
+          { key: "text", label: "订单文本", icon: "text" },
+        ]}
+      />
 
       {mode === "images" && (
         <div>
           <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" onChange={(e) => e.target.files && runImages([...e.target.files].slice(0, 20))} />
-          <button type="button" disabled={busy} onClick={() => fileRef.current?.click()} className="flex w-full flex-col items-center gap-1 rounded-xl border-2 border-dashed border-ink-200 py-5 text-sm text-ink-600 hover:border-brand-500 hover:bg-brand-50 disabled:opacity-50">
-            <Icon name="image" className="h-6 w-6 text-ink-400" />
-            选择多张支付截图（最多 20 张）
-            <span className="text-xs text-ink-400">逐张识别金额、商户、时间，自动和账本查重；付款人默认是你，参与人默认全员</span>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => fileRef.current?.click()}
+            onDragOver={(e) => (e.preventDefault(), setDragOver(true))}
+            onDragLeave={() => setDragOver(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragOver(false);
+              const files = [...e.dataTransfer.files].filter((f) => f.type.startsWith("image/")).slice(0, 20);
+              if (files.length && !busy) runImages(files);
+            }}
+            data-over={dragOver}
+            className="dropzone"
+          >
+            <span className="mb-1 grid h-10 w-10 place-items-center rounded-full bg-fill text-ink-600">
+              <Icon name="image" className="h-[18px] w-[18px]" />
+            </span>
+            <span className="font-medium text-ink-900">
+              选择多张支付截图<span className="hidden md:inline">，或拖到这里</span>（最多 20 张）
+            </span>
+            <span className="max-w-md text-xs leading-relaxed text-ink-400">逐张识别金额、商户、时间，自动和账本查重；付款人默认是你，参与人默认全员</span>
           </button>
         </div>
       )}
       {mode === "bill" && (
         <div>
           <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => e.target.files?.[0] && runBill(e.target.files[0])} />
-          <button type="button" disabled={busy} onClick={() => fileRef.current?.click()} className="flex w-full flex-col items-center gap-1 rounded-xl border-2 border-dashed border-ink-200 py-5 text-sm text-ink-600 hover:border-brand-500 hover:bg-brand-50 disabled:opacity-50">
-            <Icon name="list" className="h-6 w-6 text-ink-400" />
-            选择支付宝 / 微信账单 CSV
-            <span className="text-xs text-ink-400">支付宝：我的 → 账单 → 右上角 ··· → 开具交易流水证明 → 用于个人对账；微信：我 → 服务 → 钱包 → 账单 → 常见问题 → 下载账单</span>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => fileRef.current?.click()}
+            onDragOver={(e) => (e.preventDefault(), setDragOver(true))}
+            onDragLeave={() => setDragOver(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragOver(false);
+              const f = [...e.dataTransfer.files].find((x) => /\.csv$/i.test(x.name) || x.type === "text/csv");
+              if (f && !busy) runBill(f);
+            }}
+            data-over={dragOver}
+            className="dropzone"
+          >
+            <span className="mb-1 grid h-10 w-10 place-items-center rounded-full bg-fill text-ink-600">
+              <Icon name="list" className="h-[18px] w-[18px]" />
+            </span>
+            <span className="font-medium text-ink-900">
+              选择支付宝 / 微信账单 CSV<span className="hidden md:inline">，或拖到这里</span>
+            </span>
+            <span className="max-w-md text-xs leading-relaxed text-ink-400">支付宝：我的 → 账单 → 右上角 ··· → 开具交易流水证明 → 用于个人对账；微信：我 → 服务 → 钱包 → 账单 → 常见问题 → 下载账单</span>
           </button>
         </div>
       )}
       {mode === "text" && (
-        <div className="space-y-2">
+        <div className="space-y-3">
           <textarea className="input min-h-28" value={text} onChange={(e) => setText(e.target.value)} placeholder="粘贴携程 / 美团 / 航司的订单确认短信或邮件，可以一次贴多条。例如：&#10;【携程】您预订的成都瑞吉酒店 10月1日-10月3日 大床房 2间 已确认，订单金额 ¥2,560…" />
-          <button className="btn btn-primary btn-sm" disabled={busy || !text.trim()} onClick={runText}>
-            {busy ? <Spinner /> : null} 抽取消费
+          <button className="btn btn-primary" disabled={busy || !text.trim()} onClick={runText}>
+            {busy ? <Spinner /> : <Icon name="sparkle" className="h-4 w-4" />} 抽取消费
           </button>
         </div>
       )}
 
       {busy && (
-        <div className="mt-3">
+        <div className="fade mt-4">
           <div className="mb-2 flex items-center gap-2 text-sm text-ink-600">
             <Spinner /> {progress || "处理中…"}
           </div>
           <Skeleton lines={3} />
         </div>
       )}
-      {err && <p className="mt-2 text-sm text-danger-700">{err}</p>}
-      {done != null && <p className="mt-2 text-sm text-ok-700">✓ 已入账 {done} 笔{drafts && drafts.length ? `，还剩 ${drafts.length} 条未处理` : ""}。</p>}
+      {err && <p className="mt-3 text-sm text-danger-700">{err}</p>}
+      {done != null && (
+        <p className="mt-3 flex items-center gap-1.5 text-sm text-ok-700">
+          <Icon name="check" className="h-4 w-4" strokeWidth={2.25} /> 已入账 {done} 笔{drafts && drafts.length ? `，还剩 ${drafts.length} 条未处理` : ""}。
+        </p>
+      )}
 
       {drafts && drafts.length > 0 && stats && (
-        <div className="mt-4 space-y-2">
+        <div className="fade mt-5 space-y-3">
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
             <Badge tone="brand">共 {stats.total} 条</Badge>
             {stats.dup > 0 && <Badge tone="danger">{stats.dup} 条疑似重复，已取消勾选</Badge>}
@@ -310,11 +348,11 @@ export function ImportPanel({ trip, expenses }: { trip: Trip; expenses: Expense[
             </span>
           </div>
 
-          <ul className="space-y-2">
+          <ul className="-mx-4 border-y border-line sm:-mx-5">
             {drafts.map((d) => (
-              <li key={d.key} className={`rounded-xl border p-3 ${d.selected ? "border-brand-500 bg-brand-50" : "border-ink-100 bg-surface"} ${d.irrelevant || d.dupOf ? "opacity-80" : ""}`}>
+              <li key={d.key} className={`row px-4 py-3.5 transition-colors duration-200 sm:px-5 ${d.selected ? "bg-fill" : ""} ${d.irrelevant || d.dupOf ? "opacity-70" : ""}`}>
                 <div className="flex items-start gap-3">
-                  <input type="checkbox" className="mt-1 h-4 w-4 accent-brand-600" checked={d.selected} disabled={d.amount <= 0} onChange={(e) => setDrafts(drafts.map((x) => (x.key === d.key ? { ...x, selected: e.target.checked } : x)))} />
+                  <input type="checkbox" className="mt-1 h-4 w-4 accent-ink-900" checked={d.selected} disabled={d.amount <= 0} onChange={(e) => setDrafts(drafts.map((x) => (x.key === d.key ? { ...x, selected: e.target.checked } : x)))} />
                   {d.evidence?.thumbnail && <img src={d.evidence.thumbnail} alt="" className="h-12 w-12 rounded-lg object-cover" />}
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -325,8 +363,8 @@ export function ImportPanel({ trip, expenses }: { trip: Trip; expenses: Expense[
                       {d.missing.length > 0 && !d.irrelevant && <Badge tone="warn">缺{d.missing.map((m) => ({ amount: "金额", payer: "付款人", participants: "参与人" })[m]).join("、")}</Badge>}
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-ink-600">
-                      <span className="text-ink-400">{d.occurredAt.slice(5, 10)} {hhmm(d.occurredAt)}</span>
-                      <span className="text-ink-200">·</span>
+                      <span className="tabular-nums text-ink-400">{d.occurredAt.slice(5, 10)} {hhmm(d.occurredAt)}</span>
+                      <span className="text-ink-400">·</span>
                       <Avatar name={memberName(trip.members, d.payerId)} size="xs" />
                       <span>付 →</span>
                       {d.participantIds.length ? <AvatarStack members={trip.members} activeIds={d.participantIds} size="xs" /> : <span className="text-danger-700">参与人为空</span>}
@@ -335,14 +373,14 @@ export function ImportPanel({ trip, expenses }: { trip: Trip; expenses: Expense[
                     {d.reason && <p className="mt-1 text-xs text-ink-400">{d.reason}</p>}
                   </div>
                   <div className="shrink-0 text-right">
-                    <div className="font-semibold tabular-nums">{money(d.amount, d.currency)}</div>
-                    <button className="text-xs text-brand-700 underline" onClick={() => setEditing(editing === d.key ? null : d.key)}>
+                    <div className="font-semibold tabular-nums tracking-tight">{money(d.amount, d.currency)}</div>
+                    <button className="link text-xs" onClick={() => setEditing(editing === d.key ? null : d.key)}>
                       {editing === d.key ? "收起" : "改一下"}
                     </button>
                   </div>
                 </div>
                 {editing === d.key && (
-                  <div className="mt-3 border-t border-ink-100 pt-3">
+                  <div className="fade mt-3 border-t border-line pt-4">
                     <ExpenseForm
                       trip={trip}
                       initial={{ amount: d.amount || undefined, currency: d.currency, payerId: d.payerId, participantIds: d.participantIds, treat: d.treat, category: d.category, note: d.note, occurredAt: d.occurredAt }}
@@ -362,7 +400,7 @@ export function ImportPanel({ trip, expenses }: { trip: Trip; expenses: Expense[
 
           <div className="flex items-center gap-2 pt-1">
             <button className="btn btn-primary" disabled={stats.selected === 0} onClick={confirmSelected}>
-              <Icon name="check" className="h-4 w-4" /> 入账 {stats.selected} 笔
+              <Icon name="check" className="h-4 w-4" strokeWidth={2.25} /> 入账 {stats.selected} 笔
             </button>
             <button className="btn btn-ghost" onClick={() => (setDrafts(null), setDone(null))}>
               清空

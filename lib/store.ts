@@ -1,5 +1,6 @@
 "use client";
 import { useSyncExternalStore } from "react";
+import { toast } from "./ui-bus";
 import { FIELD_LABEL, money } from "./format";
 import { newId } from "./ids";
 import { DEMO_TRIP_ID, SEED } from "./seed";
@@ -93,7 +94,7 @@ function log(entry: Omit<AuditEntry, "id" | "at">): AuditEntry {
 function lockedGuard(tripId: string): boolean {
   const t = load().trips.find((x) => x.id === tripId);
   if (t?.locked) {
-    if (typeof window !== "undefined") alert("这次旅行已全部结清并锁定，先在「结算」里解锁再改账。");
+    toast("这次旅行已结清并锁定，先在「结算」里解锁再改账", "danger");
     return true;
   }
   return false;

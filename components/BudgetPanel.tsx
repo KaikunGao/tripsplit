@@ -28,47 +28,47 @@ export function BudgetPanel({ trip, expenses }: { trip: Trip; expenses: Expense[
 
   if (!budget?.total && !budget?.byCategory && !editing && !open)
     return (
-      <button type="button" onClick={() => (setOpen(true), setEditing(true))} className="flex w-full items-center justify-between rounded-xl border border-dashed border-ink-200 px-3 py-2 text-left text-sm text-ink-600 hover:border-brand-500 hover:bg-brand-50">
-        <span>设个预算，账本顶部会显示花了多少、还剩多少</span>
-        <Icon name="plus" className="h-4 w-4 text-ink-400" />
+      <button type="button" onClick={() => (setOpen(true), setEditing(true))} className="row-link flex w-full items-center justify-between gap-3 border-t border-line px-5 py-3.5 text-left text-sm text-ink-600 sm:px-6">
+        <span>设个预算，这里会显示花了多少、还剩多少</span>
+        <Icon name="plus" className="h-4 w-4 shrink-0 text-ink-400" />
       </button>
     );
 
   return (
-    <div className="card overflow-hidden">
-      <button type="button" onClick={() => setOpen((o) => !o)} className="flex w-full items-center gap-3 p-3 text-left" aria-expanded={open}>
+    <div className="border-t border-line">
+      <button type="button" onClick={() => setOpen((o) => !o)} className="row-link flex w-full items-center gap-3 px-5 py-4 text-left -outline-offset-2 sm:px-6" aria-expanded={open}>
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between text-sm">
-            <span className="font-medium">
-              已花 {money(spent, trip.currency)}
+            <span className="tabular-nums text-ink-600">
+              已花 <span className="font-semibold text-ink-900">{money(spent, trip.currency)}</span>
               {total ? <span className="text-ink-400"> / 预算 {money(total, trip.currency)}</span> : null}
             </span>
             {total && (
-              <span className={`text-xs font-semibold ${over ? "text-danger-700" : pct > 0.85 ? "text-warn-700" : "text-ink-400"}`}>
+              <span className={`text-xs font-semibold tabular-nums ${over ? "text-danger-700" : pct > 0.85 ? "text-warn-700" : "text-ink-400"}`}>
                 {over ? `超支 ${money(round2(spent - total), trip.currency)}` : `剩 ${money(round2(total - spent), trip.currency)}`}
               </span>
             )}
           </div>
           {total ? <Meter value={pct} /> : <p className="text-xs text-ink-400">未设总预算，{overCats.length ? `${overCats.join("、")} 已超分类预算` : "分类预算正常"}</p>}
-          {total && overCats.length > 0 && <p className="mt-1 text-xs text-danger-700">⚠ {overCats.join("、")} 已超分类预算</p>}
+          {total && overCats.length > 0 && <p className="mt-2 text-xs text-danger-700">{overCats.join("、")} 已超分类预算</p>}
         </div>
-        <Icon name="chevron" className={`h-4 w-4 shrink-0 text-ink-400 transition ${open ? "rotate-180" : ""}`} />
+        <Icon name="chevron" className={`h-4 w-4 shrink-0 text-ink-400 transition-transform duration-200 ease-out ${open ? "rotate-180" : ""}`} />
       </button>
 
       {open && (
-        <div className="space-y-4 border-t border-ink-100 p-3 sm:p-4">
+        <div className="fade space-y-5 border-t border-line px-5 py-5 sm:px-6">
           {editing ? (
             <BudgetEditor trip={trip} onDone={() => setEditing(false)} />
           ) : (
             <>
               <div>
                 <div className="mb-2 flex items-center justify-between">
-                  <h3 className="text-xs font-semibold text-ink-400">分类预算</h3>
-                  <button className="text-xs text-brand-700 underline" onClick={() => setEditing(true)}>
+                  <h3 className="text-xs font-medium text-ink-400">分类预算</h3>
+                  <button className="link text-xs" onClick={() => setEditing(true)}>
                     编辑预算
                   </button>
                 </div>
-                <div className="grid gap-2 sm:grid-cols-2">
+                <div className="grid gap-x-5 gap-y-3 sm:grid-cols-2">
                   {CATEGORIES.filter((c) => byCat[c] || budget?.byCategory?.[c]).map((c) => {
                     const b = budget?.byCategory?.[c];
                     const v = byCat[c] ?? 0;
@@ -76,12 +76,12 @@ export function BudgetPanel({ trip, expenses }: { trip: Trip; expenses: Expense[
                       <div key={c} className="text-xs">
                         <div className="flex justify-between">
                           <span>{c}</span>
-                          <span className={b && v > b ? "font-semibold text-danger-700" : "text-ink-600"}>
+                          <span className={`tabular-nums ${b && v > b ? "font-semibold text-danger-700" : "text-ink-600"}`}>
                             {money(v, trip.currency)}
                             {b ? ` / ${money(b, trip.currency)}` : ""}
                           </span>
                         </div>
-                        {b ? <Meter value={v / b} thin /> : <div className="mt-1 h-1 rounded bg-ink-100" />}
+                        {b ? <Meter value={v / b} thin /> : <div className="mt-1.5 h-1 rounded-full bg-fill" />}
                       </div>
                     );
                   })}
@@ -98,10 +98,11 @@ export function BudgetPanel({ trip, expenses }: { trip: Trip; expenses: Expense[
 
 function Meter({ value, thin = false }: { value: number; thin?: boolean }) {
   const w = Math.min(100, Math.round(value * 100));
-  const tone = value > 1 ? "bg-danger-700" : value > 0.85 ? "bg-warn-700" : "bg-brand-600";
+  const tone = value > 1 ? "bg-danger-700" : value > 0.85 ? "bg-warn-700" : "bg-ink-900";
   return (
-    <div className={`mt-1 w-full overflow-hidden rounded-full bg-ink-100 ${thin ? "h-1" : "h-2"}`} role="meter" aria-valuenow={w} aria-valuemin={0} aria-valuemax={100}>
-      <div className={`h-full rounded-full ${tone} transition-[width]`} style={{ width: `${w}%` }} />
+    <div className={`w-full overflow-hidden rounded-full bg-fill ${thin ? "mt-1.5 h-1" : "mt-2.5 h-1.5"}`} role="meter" aria-valuenow={w} aria-valuemin={0} aria-valuemax={100}>
+      {/* 整条铺满再向左平移：过渡的是 transform，不触发重排；右端的圆头也保得住 */}
+      <div className={`h-full w-full rounded-full ${tone} transition-transform duration-500 ease-out`} style={{ transform: `translateX(${w - 100}%)` }} />
     </div>
   );
 }
@@ -187,8 +188,8 @@ function TrendChart({ trip, expenses, budget }: { trip: Trip; expenses: Expense[
   return (
     <div>
       <div className="mb-1 flex items-center justify-between">
-        <h3 className="text-xs font-semibold text-ink-400">按天消费（{trip.currency}）</h3>
-        <button className="text-xs text-ink-400 underline" onClick={() => setTable((t) => !t)}>
+        <h3 className="text-xs font-medium text-ink-400">按天消费（{trip.currency}）</h3>
+        <button className="link text-xs" onClick={() => setTable((t) => !t)}>
           {table ? "看图" : "看表"}
         </button>
       </div>
@@ -203,7 +204,7 @@ function TrendChart({ trip, expenses, budget }: { trip: Trip; expenses: Expense[
           </thead>
           <tbody>
             {days.map((d) => (
-              <tr key={d.date} className="border-t border-ink-100">
+              <tr key={d.date} className="border-t border-line">
                 <td className="py-1">{d.date.slice(5)}</td>
                 <td className="py-1 text-right">{d.count}</td>
                 <td className="py-1 text-right tabular-nums">{money(d.total, trip.currency)}</td>
@@ -216,12 +217,12 @@ function TrendChart({ trip, expenses, budget }: { trip: Trip; expenses: Expense[
           <svg viewBox={`0 0 ${W} ${H}`} className="h-40 w-full" role="img" aria-label={`按天消费柱图，共 ${nDays} 天`} onMouseLeave={() => setHover(null)}>
             {ticks.map((t) => (
               <g key={t}>
-                <line x1={padL} x2={W - padL} y1={y(t)} y2={y(t)} stroke="var(--c-ink-200)" strokeWidth={1} strokeDasharray={t === 0 ? undefined : "2 4"} />
+                <line x1={padL} x2={W - padL} y1={y(t)} y2={y(t)} stroke="var(--line)" strokeWidth={1} strokeDasharray={t === 0 ? undefined : "2 4"} />
               </g>
             ))}
             {dailyBudget && (
               <g>
-                <line x1={padL} x2={W - padL} y1={y(dailyBudget)} y2={y(dailyBudget)} stroke="var(--c-warn-700)" strokeWidth={1.5} strokeDasharray="4 3" />
+                <line x1={padL} x2={W - padL} y1={y(dailyBudget)} y2={y(dailyBudget)} stroke="var(--c-warn-700)" strokeWidth={1} strokeDasharray="4 3" />
                 <text x={W - padL} y={y(dailyBudget) - 4} textAnchor="end" fontSize={10} fill="var(--c-warn-700)">
                   日均预算 {money(round2(dailyBudget), trip.currency)}
                 </text>
@@ -235,8 +236,8 @@ function TrendChart({ trip, expenses, budget }: { trip: Trip; expenses: Expense[
               return (
                 <g key={d.date} onMouseEnter={() => setHover(i)} onClick={() => setHover(on ? null : i)}>
                   <rect x={cx - slot / 2} y={padT} width={slot} height={H - padT - padB} fill="transparent" />
-                  {h > 0 && <rect x={cx - barW / 2} y={top} width={barW} height={h} rx={4} fill={dailyBudget && d.total > dailyBudget ? "var(--c-danger-700)" : "var(--c-brand-600)"} opacity={hover == null || on ? 1 : 0.45} />}
-                  {h > 0 && <rect x={cx - barW / 2} y={y(0) - Math.min(h, 4)} width={barW} height={Math.min(h, 4)} fill={dailyBudget && d.total > dailyBudget ? "var(--c-danger-700)" : "var(--c-brand-600)"} opacity={hover == null || on ? 1 : 0.45} />}
+                  {h > 0 && <rect x={cx - barW / 2} y={top} width={barW} height={h} rx={4} fill={dailyBudget && d.total > dailyBudget ? "var(--c-danger-700)" : "var(--c-ink-900)"} opacity={hover == null || on ? 1 : 0.45} />}
+                  {h > 0 && <rect x={cx - barW / 2} y={y(0) - Math.min(h, 4)} width={barW} height={Math.min(h, 4)} fill={dailyBudget && d.total > dailyBudget ? "var(--c-danger-700)" : "var(--c-ink-900)"} opacity={hover == null || on ? 1 : 0.45} />}
                   {(nDays <= 10 || i % Math.ceil(nDays / 8) === 0) && (
                     <text x={cx} y={H - 6} textAnchor="middle" fontSize={10} fill="var(--c-ink-400)">
                       {d.date.slice(5)}

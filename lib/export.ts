@@ -2,6 +2,7 @@
 import { money } from "./format";
 import { homeAmount, memberName, type Transfer } from "./settle";
 import type { Expense, Settlement, Trip } from "./types";
+import { toast } from "./ui-bus";
 
 function download(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -55,31 +56,31 @@ export async function shareSettlementCard(trip: Trip, transfers: Transfer[], pai
   const g = c.getContext("2d")!;
   g.scale(2, 2);
   // 背景
-  g.fillStyle = "#f5f5f9";
+  g.fillStyle = "#f1f0ec";
   g.fillRect(0, 0, W, H);
   g.fillStyle = "#ffffff";
   roundRect(g, 24, 24, W - 48, H - 48, 24);
   g.fill();
   // 标题
-  g.fillStyle = "#4338ca";
+  g.fillStyle = "#18181b";
   roundRect(g, 48, 52, 36, 36, 10);
   g.fill();
   g.fillStyle = "#fff";
   g.font = "bold 20px system-ui, -apple-system, 'PingFang SC', sans-serif";
   g.fillText("T", 59, 78);
-  g.fillStyle = "#1a1a2e";
+  g.fillStyle = "#18181b";
   g.font = "bold 26px system-ui, -apple-system, 'PingFang SC', sans-serif";
   g.fillText(`${trip.name} · 结算方案`, 100, 80);
-  g.fillStyle = "#6b6b85";
+  g.fillStyle = "#6e6e76";
   g.font = "15px system-ui, -apple-system, 'PingFang SC', sans-serif";
   g.fillText(`${trip.startDate ?? ""} ~ ${trip.endDate ?? ""} · 合计 ${money(total, trip.currency)} · ${trip.members.length} 人`, 100, 106);
   // 转账行
   let y = 160;
   const draw = (from: string, to: string, amt: number, done: boolean) => {
-    g.fillStyle = done ? "#f0f0f5" : "#eef2ff";
+    g.fillStyle = done ? "#f6f5f2" : "#edece8";
     roundRect(g, 48, y - 36, W - 96, 52, 14);
     g.fill();
-    g.fillStyle = done ? "#8b8ba3" : "#1a1a2e";
+    g.fillStyle = done ? "#a6a6ad" : "#18181b";
     g.font = "600 18px system-ui, -apple-system, 'PingFang SC', sans-serif";
     g.fillText(`${from}  →  ${to}`, 68, y - 4);
     g.textAlign = "right";
@@ -90,12 +91,12 @@ export async function shareSettlementCard(trip: Trip, transfers: Transfer[], pai
   for (const t of transfers) draw(memberName(trip.members, t.from), memberName(trip.members, t.to), t.amount, false);
   for (const p of paid) draw(memberName(trip.members, p.from), memberName(trip.members, p.to), p.amount, true);
   if (rows === 0) {
-    g.fillStyle = "#15803d";
+    g.fillStyle = "#29744f";
     g.font = "600 18px system-ui, -apple-system, 'PingFang SC', sans-serif";
     g.fillText("已经平了，不需要转账 ✓", 68, y - 4);
     y += lineH;
   }
-  g.fillStyle = "#8b8ba3";
+  g.fillStyle = "#a6a6ad";
   g.font = "13px system-ui, -apple-system, 'PingFang SC', sans-serif";
   g.fillText("由 TripSplit 旅游分账助手生成 · 最少转账方案", 48, H - 44);
 
@@ -139,11 +140,11 @@ export function printReport(
       .join("")}</table>`;
   const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>${esc(trip.name)} 消费报告</title>
 <style>
-body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:#1a1a2e;margin:40px;max-width:800px}
-h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 8px;border-bottom:2px solid #4338ca;padding-bottom:4px}h3{font-size:13px;color:#6b6b85;margin:14px 0 6px}
-p,li{font-size:13px;line-height:1.6}.muted{color:#6b6b85;font-size:12px}
-table{border-collapse:collapse;width:100%;font-size:12px}td,th{padding:5px 6px;border-bottom:1px solid #e2e2ea;text-align:left}td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
-.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}.kpi{display:flex;gap:24px;margin:12px 0}.kpi div{background:#f5f5f9;border-radius:10px;padding:10px 14px}.kpi b{display:block;font-size:20px}
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:#18181b;margin:40px;max-width:800px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 8px;border-bottom:2px solid #18181b;padding-bottom:4px}h3{font-size:13px;color:#6e6e76;margin:14px 0 6px}
+p,li{font-size:13px;line-height:1.6}.muted{color:#6e6e76;font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:12px}td,th{padding:5px 6px;border-bottom:1px solid #e3e2dd;text-align:left}td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}.kpi{display:flex;gap:24px;margin:12px 0}.kpi div{background:#f1f0ec;border-radius:10px;padding:10px 14px}.kpi b{display:block;font-size:20px}
 @media print{body{margin:16mm}}
 </style></head><body>
 <h1>${esc(narrative?.title ?? trip.name + " 消费报告")}</h1>
@@ -160,7 +161,7 @@ ${narrative ? `<h2>小结</h2><ul>${narrative.highlights.map((h) => `<li>${esc(h
 <script>window.onload=function(){setTimeout(function(){window.print()},300)}</script>
 </body></html>`;
   const w = window.open("", "_blank");
-  if (!w) return alert("浏览器拦截了新窗口，请允许弹窗后重试");
+  if (!w) return toast("浏览器拦截了新窗口，请允许弹窗后重试", "danger");
   w.document.write(html);
   w.document.close();
 }

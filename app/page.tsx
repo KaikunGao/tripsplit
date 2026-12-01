@@ -1,36 +1,40 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { AvatarStack } from "@/components/Avatar";
-import { Empty, Field, Icon, type IconName } from "@/components/ui";
+import { Sheet } from "@/components/Sheet";
+import { Badge, Empty, Field, Icon, Money, spot, type IconName } from "@/components/ui";
 import { isDemoTrip } from "@/lib/demo";
-import { money } from "@/lib/format";
+import { dateSpan, money } from "@/lib/format";
 import { health } from "@/lib/health";
 import { newId } from "@/lib/ids";
 import { DEMO_DONE_TRIP_ID, DEMO_TRIP_ID } from "@/lib/seed";
 import { actions, useStore } from "@/lib/store";
 import type { Trip } from "@/lib/types";
+import { ask } from "@/lib/ui-bus";
+
+const order = (i: number) => ({ "--i": i }) as CSSProperties;
 
 export default function Home() {
   const { trips, expenses } = useStore();
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">我的旅行</h1>
+    <div className="space-y-9 sm:space-y-11">
+      <div className="rise flex items-end justify-between gap-4">
+        <h1 className="text-[2rem] font-semibold leading-none sm:text-[2.75rem]">我的旅行</h1>
         <button className="btn btn-primary" onClick={() => setOpen(true)}>
-          <Icon name="plus" className="h-4 w-4" /> 创建旅行
+          <Icon name="plus" className="h-4 w-4" strokeWidth={2.25} /> 创建旅行
         </button>
       </div>
 
       {open && <CreateTrip onClose={() => setOpen(false)} />}
 
-      {!open && <DemoGuide trips={trips} />}
+      <DemoGuide trips={trips} />
 
-      {trips.length === 0 && !open ? (
-        <div className="card">
+      {trips.length === 0 ? (
+        <div className="card rise" style={order(1)}>
           <Empty
             icon={<Icon name="map" className="h-6 w-6" />}
             title="还没有旅行"
@@ -48,58 +52,70 @@ export default function Home() {
           />
         </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
-          {trips.map((t) => {
-            const es = expenses.filter((e) => e.tripId === t.id);
-            const h = health(t, es);
-            const todo = h.pending + h.flagged;
-            return (
-              <Link key={t.id} href={`/trip/${t.id}${t.locked ? "?tab=settle" : isDemoTrip(t.id) ? "?tab=ledger" : ""}`} className="card block p-5 transition hover:-translate-y-0.5">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <h2 className="truncate text-lg font-semibold">{t.name}</h2>
-                    <p className="mt-0.5 text-xs text-ink-400">
-                      {t.startDate ?? "—"} ~ {t.endDate ?? "—"}
-                    </p>
+        <section>
+          <div className="rise mb-4 flex items-baseline gap-2" style={order(4)}>
+            <h2 className="text-[15px] font-semibold">全部旅行</h2>
+            <span className="text-sm tabular-nums text-ink-400">{trips.length}</span>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2 md:gap-5">
+            {trips.map((t, i) => {
+              const es = expenses.filter((e) => e.tripId === t.id);
+              const h = health(t, es);
+              const todo = h.pending + h.flagged;
+              return (
+                <Link key={t.id} href={`/trip/${t.id}${t.locked ? "?tab=settle" : isDemoTrip(t.id) ? "?tab=ledger" : ""}`} onPointerMove={spot} className="group card card-link spot rise block p-5 sm:p-6" style={order(5 + i)}>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h3 className="truncate text-lg font-semibold">{t.name}</h3>
+                      <p className="mt-1 text-xs tabular-nums text-ink-400">
+                        {dateSpan(t.startDate, t.endDate)} · {t.members.length} 人
+                      </p>
+                    </div>
+                    <AvatarStack members={t.members} size="md" max={4} />
                   </div>
-                  <AvatarStack members={t.members} size="sm" max={4} />
-                </div>
 
-                <div className="mt-4 grid grid-cols-2 gap-3">
-                  <Stat label="总支出" value={money(h.total, t.currency)} sub={`${h.count} 笔`} />
-                  <Stat
-                    label={h.myNet == null ? "我的净额" : h.myNet > 0 ? "我应收" : h.myNet < 0 ? "我应付" : "我已结清"}
-                    value={h.myNet == null ? "—" : money(Math.abs(h.myNet), t.currency)}
-                    tone={h.myNet == null || h.myNet === 0 ? "" : h.myNet > 0 ? "text-ok-700" : "text-danger-700"}
-                    sub={h.myNet === 0 ? "不用转账" : undefined}
-                  />
-                </div>
+                  <div className="mt-8 flex items-end justify-between gap-4">
+                    <div className="min-w-0">
+                      <div className="text-xs text-ink-400">总支出 · {h.count} 笔</div>
+                      <Money value={h.total} currency={t.currency} className="mt-2.5 block text-[2.5rem] sm:text-5xl" />
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <div className="text-xs text-ink-400">{h.myNet == null ? "我的净额" : h.myNet > 0 ? "我应收" : h.myNet < 0 ? "我应付" : "我已结清"}</div>
+                      <div className={`mt-1.5 text-xl font-semibold tabular-nums tracking-tight ${h.myNet == null || h.myNet === 0 ? "" : h.myNet > 0 ? "text-ok-700" : "text-danger-700"}`}>{h.myNet == null ? "—" : money(Math.abs(h.myNet), t.currency)}</div>
+                      {h.myNet === 0 && <div className="mt-0.5 text-[11px] text-ink-400">不用转账</div>}
+                    </div>
+                  </div>
 
-                <div className="mt-4 flex flex-wrap items-center gap-1.5 text-xs">
-                  {h.pending > 0 && <span className="badge bg-warn-100 text-warn-700">{h.pending} 笔待补全</span>}
-                  {h.flagged > 0 && <span className="badge bg-danger-100 text-danger-700">{h.flagged} 笔待核账</span>}
-                  {h.duplicates > 0 && <span className="badge bg-danger-100 text-danger-700">{h.duplicates} 组疑似重复</span>}
-                  {todo === 0 && h.duplicates === 0 && h.count > 0 && <span className="badge bg-ok-100 text-ok-700">账本干净</span>}
-                  {t.locked && <span className="badge bg-ok-100 text-ok-700">已结清 · 已锁账</span>}
-                  {t.shareCode && <span className="badge bg-brand-100 text-brand-700">云同步中</span>}
-                  {h.count === 0 && <span className="badge bg-ink-100 text-ink-600">还没有消费</span>}
-                </div>
-              </Link>
-            );
-          })}
-        </div>
+                  <div className="mt-6 flex items-center justify-between gap-3 border-t border-line pt-4">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {h.pending > 0 && <Badge tone="warn">{h.pending} 笔待补全</Badge>}
+                      {h.flagged > 0 && <Badge tone="danger">{h.flagged} 笔待核账</Badge>}
+                      {h.duplicates > 0 && <Badge tone="danger">{h.duplicates} 组疑似重复</Badge>}
+                      {todo === 0 && h.duplicates === 0 && h.count > 0 && <Badge tone="ok">账本干净</Badge>}
+                      {t.locked && <Badge tone="ok">已结清 · 已锁账</Badge>}
+                      {t.shareCode && <Badge tone="brand">云同步中</Badge>}
+                      {h.count === 0 && <Badge>还没有消费</Badge>}
+                    </div>
+                    <Icon name="arrow" className="h-4 w-4 shrink-0 text-ink-300 transition-[translate,color] duration-200 ease-out group-hover:translate-x-1 group-hover:text-ink-900" />
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
       )}
 
-      <JoinByCode />
-
-      {trips.length > 0 && (
-        <p className="text-xs text-ink-400">
-          数据保存在本机浏览器；AI 功能只接收账本快照、只返回建议，不会替你改账。{" "}
-          <button className="underline" onClick={() => confirm("重置为示例数据？本机现有数据会被清空。") && actions.resetDemo()}>
-            重置为示例数据
-          </button>
-        </p>
-      )}
+      <div className="rise space-y-5" style={order(7)}>
+        <JoinByCode />
+        {trips.length > 0 && (
+          <p className="text-xs leading-relaxed text-ink-400">
+            数据保存在本机浏览器；AI 功能只接收账本快照、只返回建议，不会替你改账。{" "}
+            <button className="link" onClick={async () => (await ask({ title: "重置为示例数据？", body: "本机现有数据会被清空。", confirmLabel: "重置", danger: true })) && actions.resetDemo()}>
+              重置为示例数据
+            </button>
+          </p>
+        )}
+      </div>
     </div>
   );
 }
@@ -121,35 +137,26 @@ function DemoGuide({ trips }: { trips: Trip[] }) {
   ];
   if (steps.length === 0) return null;
   return (
-    <section className="card p-4 sm:p-5">
-      <h2 className="font-semibold">先看看用起来是什么样</h2>
-      <p className="mt-1 text-sm text-ink-600">下面两趟旅行是示例数据，只存在你的浏览器里，可以随便点、随便改，改乱了页面底部能一键重置。</p>
-      <div className="mt-3 grid gap-2 md:grid-cols-3">
+    <section>
+      <div className="rise max-w-2xl" style={order(1)}>
+        <h2 className="text-[15px] font-semibold">先看看用起来是什么样</h2>
+        <p className="mt-1.5 text-sm leading-relaxed text-ink-600">下面两趟旅行是示例数据，只存在你的浏览器里，可以随便点、随便改，改乱了页面底部能一键重置。</p>
+      </div>
+      <div className="mt-4 grid gap-3 md:grid-cols-3 md:gap-4">
         {steps.map((s, i) => (
-          <Link key={s.href} href={s.href} className="group flex gap-3 rounded-xl bg-paper p-3 transition hover:bg-brand-50">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-100 text-brand-700">
-              <Icon name={s.icon} className="h-4 w-4" />
+          <Link key={s.href} href={s.href} onPointerMove={spot} className="group card card-link spot rise flex flex-col p-4 sm:p-5" style={order(2 + i)}>
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-fill text-ink-900 transition-colors duration-200 group-hover:bg-ink-900 group-hover:text-surface">
+              <Icon name={s.icon} className="h-[18px] w-[18px]" />
             </span>
-            <span className="min-w-0">
-              <span className="block text-sm font-semibold group-hover:text-brand-700">
-                {i + 1}. {s.title}
-              </span>
-              <span className="mt-0.5 block text-xs leading-relaxed text-ink-600">{s.text}</span>
+            <span className="mt-5 flex items-center gap-1.5 text-[15px] font-semibold">
+              {s.title}
+              <Icon name="arrow" className="h-3.5 w-3.5 text-ink-300 transition-[translate,color] duration-200 ease-out group-hover:translate-x-1 group-hover:text-ink-900" />
             </span>
+            <span className="mt-1.5 block text-[13px] leading-relaxed text-ink-600">{s.text}</span>
           </Link>
         ))}
       </div>
     </section>
-  );
-}
-
-function Stat({ label, value, sub, tone = "" }: { label: string; value: string; sub?: string; tone?: string }) {
-  return (
-    <div className="rounded-xl bg-paper px-3 py-2.5">
-      <div className="text-[11px] text-ink-400">{label}</div>
-      <div className={`text-xl font-bold leading-tight ${tone}`}>{value}</div>
-      {sub && <div className="text-[11px] text-ink-400">{sub}</div>}
-    </div>
   );
 }
 
@@ -173,32 +180,41 @@ function CreateTrip({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <div className="card space-y-3 p-5">
-      <h2 className="font-semibold">创建旅行</h2>
-      <Field label="旅行名称">
-        <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="如：成都四日游" autoFocus />
-      </Field>
-      <Field label="成员（逗号分隔，第一位是你自己）" hint="录入时说“我付的”会默认指向第一位成员">
-        <input className="input" value={members} onChange={(e) => setMembers(e.target.value)} placeholder="我, 小明, 小华" />
-      </Field>
-      <div className="grid grid-cols-2 gap-3">
-        <Field label="开始日期">
-          <input className="input" type="date" value={start} onChange={(e) => setStart(e.target.value)} />
-        </Field>
-        <Field label="结束日期">
-          <input className="input" type="date" value={end} onChange={(e) => setEnd(e.target.value)} />
-        </Field>
-      </div>
-      {err && <p className="text-sm text-danger-700">{err}</p>}
-      <div className="flex gap-2">
-        <button className="btn btn-primary" onClick={submit}>
-          创建
-        </button>
-        <button className="btn btn-ghost" onClick={onClose}>
-          取消
-        </button>
-      </div>
-    </div>
+    <Sheet title="创建旅行" onClose={onClose}>
+      {(close) => (
+        <form
+          className="space-y-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            submit();
+          }}
+        >
+          <Field label="旅行名称">
+            <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="如：成都四日游" data-autofocus />
+          </Field>
+          <Field label="成员（逗号分隔，第一位是你自己）" hint="录入时说“我付的”会默认指向第一位成员">
+            <input className="input" value={members} onChange={(e) => setMembers(e.target.value)} placeholder="我, 小明, 小华" />
+          </Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="开始日期">
+              <input className="input" type="date" value={start} onChange={(e) => setStart(e.target.value)} />
+            </Field>
+            <Field label="结束日期">
+              <input className="input" type="date" value={end} onChange={(e) => setEnd(e.target.value)} />
+            </Field>
+          </div>
+          {err && <p className="text-sm text-danger-700">{err}</p>}
+          <div className="flex gap-2 pt-1">
+            <button type="submit" className="btn btn-primary flex-1">
+              创建
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={close}>
+              取消
+            </button>
+          </div>
+        </form>
+      )}
+    </Sheet>
   );
 }
 
@@ -208,8 +224,11 @@ function JoinByCode() {
   const [v, setV] = useState("");
   const code = v.trim().match(/([a-z2-9]{10})\s*$/)?.[1] ?? "";
   return (
-    <div className="flex items-center gap-2 text-sm">
-      <input className="input max-w-xs" value={v} onChange={(e) => setV(e.target.value)} placeholder="粘贴邀请链接或邀请码加入旅行" onKeyDown={(e) => e.key === "Enter" && code && router.push(`/join/${code}`)} />
+    <div className="flex max-w-md items-center gap-2">
+      <div className="relative min-w-0 flex-1">
+        <Icon name="link" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-300" />
+        <input className="input !rounded-full !pl-10" value={v} onChange={(e) => setV(e.target.value)} placeholder="粘贴邀请链接或邀请码加入旅行" onKeyDown={(e) => e.key === "Enter" && code && router.push(`/join/${code}`)} />
+      </div>
       <button className="btn btn-ghost" disabled={!code} onClick={() => router.push(`/join/${code}`)}>
         加入
       </button>

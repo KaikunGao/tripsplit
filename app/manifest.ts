@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "多人自由行 AA 记账助手：多模态录入、账目检索、核账、最少转账结算。",
     start_url: "/",
     display: "standalone",
-    background_color: "#f5f5f9",
-    theme_color: "#4338ca",
+    background_color: "#f1f0ec",
+    theme_color: "#18181b",
     lang: "zh-CN",
     icons: [
       { src: "/icon", sizes: "64x64", type: "image/png" },

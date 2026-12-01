@@ -37,7 +37,7 @@ export function ThemeToggle() {
   }
 
   return (
-    <button type="button" onClick={toggle} className="grid h-9 w-9 place-items-center rounded-xl text-ink-600 hover:bg-ink-100" title={dark ? "切换到浅色" : "切换到深色"} aria-label={dark ? "切换到浅色模式" : "切换到深色模式"}>
+    <button type="button" onClick={toggle} className="icon-btn" title={dark ? "切换到浅色" : "切换到深色"} aria-label={dark ? "切换到浅色模式" : "切换到深色模式"}>
       <Icon name={dark ? "sun" : "moon"} className="h-[18px] w-[18px]" />
     </button>
   );

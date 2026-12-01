@@ -1,6 +1,14 @@
 export const money = (n: number, currency = "CNY") =>
   (currency === "CNY" ? "¥" : currency + " ") + n.toLocaleString("zh-CN", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
+/** 行程日期区间：2025.10.01 – 10.04（同一年时后半段省掉年份）。 */
+export function dateSpan(start?: string, end?: string): string {
+  const f = (d: string) => d.slice(0, 10).replaceAll("-", ".");
+  if (!start && !end) return "日期未定";
+  if (!start || !end) return f((start ?? end)!);
+  return start.slice(0, 4) === end.slice(0, 4) ? `${f(start)} – ${f(end).slice(5)}` : `${f(start)} – ${f(end)}`;
+}
+
 export const day = (iso: string) => iso.slice(0, 10);
 export const hhmm = (iso: string) => iso.slice(11, 16);
 export const weekday = (iso: string) => ["日", "一", "二", "三", "四", "五", "六"][new Date(iso).getDay()];
